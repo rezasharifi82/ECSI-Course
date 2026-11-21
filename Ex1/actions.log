@@ -118,3 +118,11 @@ Agent session started 2026-11-20. All timestamps local.
 - Independent audit: no duplicates/NaN, all 10000 evals, all final >= f* within tolerance, all curves finite/non-increasing/ending at final_best, seeds match plan, Step 4 baseline reproduced bit-for-bit.
 - Curve sampling: P=50/100 have 100 points; P=200 has 99 because 200 is already on the every-100 grid. Keys are <function>_n<n>_<slug>_r<run:02d>.
 - Updated WORKLOG.md, CHECKLIST.md, ROADMAP.md. Step 5 closed; no interpretation yet. Step 6 next.
+## 2026-11-21 09:49:10 - Step 6 gate passed
+- Added src/stats.py: success_threshold, comparison_direction, gap_ratio, holm_adjust, summarize, baseline/difficulty/sensitivity tables, write_tables (11 .tex).
+- Added src/plots.py: 29 baseline + 3 grid + 28 OFAT + 1 effect-by-dimension figures.
+- Added src/part_a_outputs.py one-command generator; wrote 6 derived CSVs.
+- Added tests/test_stats.py (15 tests). Full suite: 113 passed in 2.36 s.
+- Fixed LaTeX header double-backslash and baseline grid legend overlap; removed spurious minor tick labels on effect figure.
+- Data-first observations written to WORKLOG.md: P=50 wins 22/28 (ratio 0.429), P=200 loses 25/28 (2.551); pc=0.95 mild gain (0.923), pc=0.6 loss (1.196); both pm deviations harmful (0.1/L 3.115, 5/L 2.283); effects grow with n; only F16 reaches threshold at all n; F6 8/30 and F8 9/30 at n=10.
+- Updated WORKLOG.md, CHECKLIST.md, ROADMAP.md. Step 6 closed; Step 7 next.

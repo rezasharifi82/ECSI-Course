@@ -18,10 +18,10 @@ work. The detailed checklist is `CHECKLIST.md`; the action history is
 
 Step 1 is approved: Q2 Option A and the remaining defaults were accepted on
 2026-11-20. The environment was repaired on 2026-11-21; all required packages
-and the `ecsi-hw1` kernel are installed. Steps 2-5 are complete: 98 tests
-pass, the baseline and timing study are done, and Part A is saved as 5880 runs
-plus 5880 sampled curves. Step 6 (statistics and plots from the saved files) is
-next.
+and the `ecsi-hw1` kernel are installed. Steps 2-6 are complete: 113 tests
+pass, Part A statistics and plots are generated from the saved results (11 tables,
+61 figures), and the data-first observations are in WORKLOG. Step 7 (partitioned
+parallel search) is next.
 
 ## Phase plan
 

@@ -78,14 +78,19 @@ Status keys: `[x]` done, `[ ]` not started, `[~]` in progress, `[!]` blocked.
   98 tests pass. No interpretation yet.
 
 ## Step 6: statistics and plots
-
-- [ ] `src/stats.py` and `src/plots.py`.
-- [ ] Per-instance/config mean, std, median, best; compact baseline table.
-- [ ] Baseline convergence figures with IQR; OFAT overlays for P, pc, pm.
-- [ ] Sensitivity: medians, Wilcoxon vs baseline, Holm within instance/factor,
+- [x] `src/stats.py` and `src/plots.py`.
+- [x] Per-instance/config mean, std, median, best; compact baseline table.
+  `report/tables/partA_summary_*.tex`, `partA_baseline.tex`.
+- [x] Baseline convergence figures with IQR; OFAT overlays for P, pc, pm.
+  29 baseline + 3 grid + 28 OFAT figures in `figures/`.
+- [x] Sensitivity: medians, Wilcoxon vs baseline, Holm within instance/factor,
   p<0.05 marks, wins, effect sizes, n trend, OFAT interaction caveat.
-- [ ] Difficulty table with documented threshold.
-- [ ] Gate: all tables and figures regenerate from one command.
+  `report/tables/partA_sensitivity_*.tex`, `partA_sensitivity_summary.tex`,
+  `partA_effects_by_n.tex`, `figures/partA_effect_by_dimension.pdf`.
+- [x] Difficulty table with documented threshold.
+  `report/tables/partA_difficulty.tex`, `results/partA_difficulty.csv`.
+- [x] Gate: all tables and figures regenerate from one command.
+  `.venv/bin/python -m src.part_a_outputs`; 113 tests pass.
 
 ## Step 7: partitioned search
 
