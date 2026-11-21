@@ -126,3 +126,9 @@ Agent session started 2026-11-20. All timestamps local.
 - Fixed LaTeX header double-backslash and baseline grid legend overlap; removed spurious minor tick labels on effect figure.
 - Data-first observations written to WORKLOG.md: P=50 wins 22/28 (ratio 0.429), P=200 loses 25/28 (2.551); pc=0.95 mild gain (0.923), pc=0.6 loss (1.196); both pm deviations harmful (0.1/L 3.115, 5/L 2.283); effects grow with n; only F16 reaches threshold at all n; F6 8/30 and F8 9/30 at n=10.
 - Updated WORKLOG.md, CHECKLIST.md, ROADMAP.md. Step 6 closed; Step 7 next.
+## 2026-11-21 09:51:32 - Step 7 gate passed
+- Implemented src/partition.py: make_regions, run_partitioned, _combine_curves. Variants a/b/c/d, k in {2,4}, 2x2 split.
+- Region boundaries are closed intervals sharing the cut point; variant d adds 5% overlap; variant c uses 37/63 proportional pop and budget.
+- Variant b reduces split-variable bits by log2(k); combined curve is round-robin interleave; final answer is min over regions.
+- Added tests/test_partition.py (12 tests). Full suite: 125 passed in 5.57 s.
+- Updated WORKLOG.md, CHECKLIST.md, ROADMAP.md. Step 7 closed; Step 8 next.
