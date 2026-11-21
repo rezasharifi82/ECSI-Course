@@ -21,7 +21,7 @@ Step 1 is approved: Q2 Option A and the remaining defaults were accepted on
 and the `ecsi-hw1` kernel are installed. Steps 2-6 are complete: 113 tests
 pass, Part A statistics and plots are generated from the saved results (11 tables,
 61 figures), and the data-first observations are in WORKLOG. Step 7 (partitioned
-parallel search) is next.
+parallel search) data is saved (5880 Part B rows); Step 9 (report) is next.
 
 ## Phase plan
 

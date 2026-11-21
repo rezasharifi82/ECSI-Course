@@ -464,3 +464,16 @@ None for Step 5. Step 6 will use `results/` only and must not rerun the GA.
 Step 6: implement `src/stats.py` and `src/plots.py`, generate all Part A tables
 and figures from the saved files, and write the data-first observations in the
 WORKLOG.
+
+
+## Part B data (Step 8 runner)
+
+Status: data complete; analysis and report pending.
+
+- Implemented `src/part_b_experiments.py`: seven partitioned methods (k=2/4 a,
+  2x2 a, k=2/4 b, k=2 c at 37% cut, k=2 d with 5% overlap), 28 instances,
+  30 runs each, 10000 evals, resumable per instance.
+- Saved `results/partB_runs.parquet`: 5880 rows, 16 columns, all evals exactly
+  10000, no NaN. Region-of-best recorded per run.
+- Single GA baseline is reused from Part A (same seeds).
+- Remaining: Part B stats/tables/figures and the final report (Step 9).
