@@ -1,0 +1,120 @@
+# Actions log
+
+Project: ECSI HW1. Workspace: /home/mreza/Desktop/Sources/Swarm-FUM/ECSI-Course/Ex1
+Agent session started 2026-11-20. All timestamps local.
+
+## 2026-11-20 23:32:49 - Initial inspection
+- Read steps.txt (9 steps, gates at each).
+- Found project root at ecsi-hw1/ with docs/, src/, tests/, notebooks/, results/, figures/, report/, fonts/, wheels/, .venv/.
+- docs/ECSI-HW1.pdf is 2 pages; docs/whitley1994.pdf is 21 pages.
+- .venv/bin contains only python symlinks and no pip; wheels/ is empty. Checking package availability next.
+
+## 2026-11-20 23:35:11 - Read required documents
+- Extracted docs/ECSI-HW1.pdf (2 pages, Persian) with pdftotext -layout and read all text: deliverables A (55 pts), B (35 pts), paper questions (10 pts); 10 functions; n in {10,30,50}; >=10 runs; <=10000 evaluations; sensitivity P, pc, pm; OFAT; report stats and convergence plots.
+- Extracted docs/whitley1994.pdf (21 pages) with pdftotext -layout and read all 1324 lines: canonical GA, selection/ranking, 1-point crossover, schema theorem, criticism (one-generation lower bound), executable model, Genitor/CHC, hill-climbing vs hyperplane sampling, parallel/island/cellular models.
+- Note: read tool cannot display PDFs for this model; text extraction is the only available route. Figure content was not used.
+- Environment check: .venv has no site-packages; system Python has only numpy 2.3.5 and jinja2 3.1.6. Missing scipy, pandas, pyarrow, matplotlib, joblib, IPython, pytest, nbformat, nbconvert, tqdm. No jupyter executable and no kernels. wheels/ empty, pip cache empty.
+- LaTeX toolchain present: latexmk, xelatex, pdftotext. Fonts/ empty but report is English, so Vazirmatn is not needed.
+## 2026-11-20 23:35:17 - LaTeX smoke test
+- Compiled a hello-world English article with latexmk -pdf in /tmp/opencode/latex_hello; exit 0 and main.pdf produced.
+- pdflatex, latexmk, xelatex all present. No Persian packages needed because REPORT_LANGUAGE=English.
+## 2026-11-20 23:36:58 - Step 1 deliverables written
+- Created docs/ASSIGNMENT_SUMMARY.md: English summary of the Persian assignment, all deliverables, fixed master-prompt decisions, function table, properties, F8/F9 slide-label correction.
+- Created README.md: layout, current environment status, offline setup, exact reproduction command contract, seed rules, compute plan.
+- Created WORKLOG.md: Step 1 record, exact environment failure, decisions, Q1-Q20 open questions with proposed defaults, next action.
+- Created ../CHECKLIST.md: environment, Steps 1-9, Part A/B/paper-question deliverables, status boxes.
+- Created ../ROADMAP.md: phase plan, dependency graph, hard constraints, Step 1 gate decisions, resume instructions.
+- Created requirements.txt (unpinned, matching init.sh) and src/__init__.py.
+- Compute plan: Part A = 28*7*30 = 5,880 runs, 58.8M evaluations. Part B = 28*8*30 = 6,720 runs / 67.2M if baseline counted again; incremental = 5,880 runs / 58.8M. Combined with shared baseline = 117.6M.
+- No algorithm code written, per Step 1 instruction.
+
+## 2026-11-20 23:36:58 - Step 1 gate status
+- BLOCKED on environment: .venv has no packages; system has only numpy 2.3.5 and jinja2 3.1.6; missing scipy, pandas, pyarrow, matplotlib, joblib, IPython, pytest, nbformat, nbconvert, tqdm; no jupyter/kernel; wheels/ and pip cache empty.
+- AWAITING user approval of Q1-Q20 defaults in WORKLOG.md, especially Q1 (environment), Q2 (variant b subset inconsistency), Q5/Q6/Q8/Q9/Q14 (statistics).
+- Step 2 has NOT started. No pytest run, no notebook, no result file.
+## 2026-11-20 23:37:39 - Variant (b) arithmetic checked and documented
+- Derived that exact half intervals with 15 bits give j/65534 while the single GA gives i/65535; gcd(65535,65534)=1, so only endpoints coincide. Same for quarters (j/65532 vs i/65535, gcd=3, only endpoints).
+- Added Q2 detail to WORKLOG.md: Option A (exact intervals, one-grid-step test, recommended) vs Option B (snap region bounds to single-GA grid points, strict subset but one-grid-step continuous gap).
+
+## 2026-11-20 23:37:39 - Command history for this session
+- pwd; ls -la; find (workspace layout); cat init.sh; find ecsi-hw1 -maxdepth 2
+- pdfinfo docs/ECSI-HW1.pdf; pdfinfo docs/whitley1994.pdf
+- pdftotext -layout docs/ECSI-HW1.pdf /tmp/opencode/ecsi-hw1.txt; cat
+- pdftotext -layout docs/whitley1994.pdf /tmp/opencode/whitley1994.txt; sed -n 1-220, 220-520, 520-850, 850-1150, 1150-1324
+- checked python imports individually in system and .venv; checked ~/ecsi-hw1; find site-packages; find scipy/pandas; find pip cache; dpkg -l python3-*; pip3 list
+- checked command -v pdftotext pdftoppm latexmk xelatex jupyter python3 pip3; cat .venv/pyvenv.cfg; find .venv/lib; ls fonts
+- mkdir /tmp/opencode/latex_hello; wrote main.tex; latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex; checked exit 0 and main.pdf
+- git status --short; git rev-parse --show-toplevel; command -v pdflatex latexmk xelatex
+- wrote docs/ASSIGNMENT_SUMMARY.md, README.md, WORKLOG.md, ../CHECKLIST.md, ../ROADMAP.md, requirements.txt, src/__init__.py
+- verified file list and line counts; tail actions.log
+## 2026-11-20 23:53:08 - Re-checked environment after user said packages were downloaded
+- .venv still has empty site-packages and no pip; wheels/ still has 0 files.
+- Searched /home/mreza, /tmp, /mnt, /media for *.whl, *.tar.gz, pyvenv.cfg, and scipy; no Python package wheels or populated venv found.
+- Found lecture slides in /home/mreza/Downloads (EC_V3_03, EC_V4_01..06), not Python packages.
+- Confirmed system python3 -m pip exists; .venv python has no pip. Checked ensurepip and apt candidates read-only.
+- No install performed. Will prepare a setup script for the user to run, per their instruction.
+## 2026-11-20 23:53:32 - Prepared setup_env.sh (not run)
+- Created ecsi-hw1/setup_env.sh and chmod +x. It bootstraps pip in .venv with ensurepip, installs requirements.txt from a supplied wheel directory if wheels exist, otherwise falls back to the package index, registers the ecsi-hw1 kernel, runs the import check, and writes requirements.lock.txt.
+- The agent did NOT run the script and did NOT install anything.
+- Next: user runs ./setup_env.sh or ./setup_env.sh /path/to/wheels.
+## 2026-11-20 23:57:33 - User decisions and Step 2 implementation
+- User approved Q2 Option A (exact equal intervals, 15/14 bits, one-grid-step test) and approved the remaining defaults.
+- Rechecked environment: .venv still empty, wheels/ still 0 files. No packages installed by the agent.
+- Created ecsi-hw1/setup_env.sh (chmod +x); updated README.md, WORKLOG.md, CHECKLIST.md, ROADMAP.md to point to it.
+- Wrote src/benchmarks.py: 10 vectorized functions, Benchmark record, bounds/f_star/optima/evaluate, penalty_term, F8/F9 separable correction, F16 fixed at 2.
+- Wrote tests/test_benchmarks.py: optima tolerances, shapes, 25 hand values, 100-point naive comparison for n in {2,10}, F12 penalty, F11 sqrt(i), F3 cumsum, F6 plateau, F16 two optima, properties.
+- Wrote notebooks/01_benchmark_slices.ipynb: contour slices F1/F9/F10/F16 and F8 n=1; writes figures/benchmark_slice_*.pdf.
+- py_compile passed for src/benchmarks.py and tests/test_benchmarks.py; notebook JSON validated.
+- Temporary formula sanity check with system Python/numpy (not the gate): all optima passed, 100-point naive comparison passed for every function and n, F3=46 at [1,2,3], F6 plateau 0 at 0/0.49/-0.5 and 10 at 0.5, F12 penalty [100,0,0,0,0,0,100], F11 = 1.0005-cos(1) at [0,sqrt2].
+- Did NOT run pytest or the notebook: pytest, matplotlib, IPython, and jupyter are still missing. Step 2 gate remains blocked.
+- Action for user: run ./setup_env.sh or ./setup_env.sh /path/to/wheels from ecsi-hw1/.
+## 2026-11-20 23:57:44 - setup_env.sh offline fix
+- Removed unconditional 'pip install --upgrade pip' from setup_env.sh so the local-wheels path does not touch the network. ensurepip still provides pip.
+- bash -n setup_env.sh passed.
+## 2026-11-20 23:58:07 - Extended temporary benchmark check
+- Replayed all 24 hand-computed test cases with system Python/numpy; 0 mismatches at rel=1e-12, abs=1e-12.
+- Still not the pytest gate; pytest remains unavailable.
+## 2026-11-21 08:49:22 - User authorized agent to run setup and continue autonomously
+- User ran ./setup_env.sh; it failed at line 20 because .venv/bin/activate does not exist.
+- User instruction: run the script, check whatever is needed, no user help, step by step, log and complete.
+- Inspecting the broken venv before recreating it.
+## 2026-11-21 08:49:34 - Recreated the venv
+- 'python3 -m venv --clear .venv' succeeded; .venv/bin now has activate, pip, pip3, python symlinks.
+- .venv/bin/python -m pip --version reports pip 25.1.1.
+- Running ./setup_env.sh now (wheels/ empty, so it uses the package index).
+## 2026-11-21 08:57:14 - Environment repaired and installed
+- setup_env.sh exit 0. Installed numpy 2.5.5, scipy 1.18.1, pandas 3.1.1, pyarrow 26.0.1, matplotlib 3.11.2, joblib 1.6.0, IPython 9.18.1, pytest 9.2.0, nbformat 5.11.1, nbconvert 7.17.2, jupyter 1.1.1, tqdm 4.70.1.
+- Kernelspec ecsi-hw1 installed in /home/mreza/.local/share/jupyter/kernels/ecsi-hw1. Import check printed 'imports ok'.
+## 2026-11-21 08:57:22 - Step 2 pytest gate
+- .venv/bin/python -m pytest -q: 61 passed in 0.22s.
+- Executing notebooks/01_benchmark_slices.ipynb with nbconvert.
+## 2026-11-21 08:57:43 - Notebook cwd fix
+- First nbconvert failed: ModuleNotFoundError: No module named 'src' because the kernel cwd is notebooks/.
+- Added repo_root detection to the first notebook cell (cwd or its parent if src/ is absent); figures now resolved from repo root.
+## 2026-11-21 08:58:47 - Step 2 gate passed
+- pytest: 61 passed in 0.22s with .venv/bin/python -m pytest -q.
+- nbconvert executed notebooks/01_benchmark_slices.ipynb; generated figures/benchmark_slice_F1.pdf, F9, F10, F16, F16_zoom, F8_n1 plus PNG previews.
+- Inspected the PNGs: F1 concentric at 0; F9 Rastrigin lattice; F10 Ackley bowl; F16 six wells with both global optima marked in the zoom; F8 n=1 global minimum at the red line x=420.9687.
+- Initial nbconvert failed with ModuleNotFoundError: No module named 'src'; fixed by making the notebook locate the repo root from cwd or its parent.
+## 2026-11-21 09:02:46 - Step 3 gate passed
+- Wrote tests/test_ga.py (24 tests): decode endpoints/mixed widths, encode round trip on every grid point, tournament preference and tie rate, pc=0/pm=0 copies winners, tail swap bit multiset, chi-square cut uniformity, 1e6-bit mutation rate, exact budgets P=50/100/200 and odd/truncated cases, seed determinism, monotone best-so-far, best_x re-evaluation, GA beats random 18/20 on Sphere n=10.
+- First run: 1 failed case (pop_size=1 correctly rejected by the implementation); replaced with (100,1), which still tests max_evals<P.
+- .venv/bin/python -m pytest -q: 85 passed in 1.65 s.
+- notebooks/02_ga_rastrigin.ipynb executed: Rastrigin n=10 baseline, P=100, pc=0.8, pm=1/160, 10000 evals, seed 20261120, wall 0.042 s, final 3.3424; two variables sit near +/-1 (Rastrigin local minimum), curve monotone from ~200 to 3.34.
+- Saved figures/ga_rastrigin_convergence.pdf and .png; inspected the PNG.
+- Updated WORKLOG.md, CHECKLIST.md, ROADMAP.md. Step 3 closed; Step 4 next.
+## 2026-11-21 09:06:44 - Step 4 gate passed
+- Wrote src/experiments.py: fixed 28-instance plan, 7 configs, master seed 20261120, SeedSequence.spawn per (instance,run), config-independent seeds, run_one returning record + curve, sample_evaluations.
+- Wrote and executed notebooks/03_baseline_timing.ipynb. Saved results/step4_timing.csv, step4_baseline.csv, step4_baseline_curves.npz, step4_baseline_summary.csv, step4_timing_estimate.csv; figures/step4_baseline_gaps.pdf/.png.
+- Gate: 30 baseline runs, all exactly 10000 evals; finite; non-increasing; last=final_best; none below f* beyond tol; 30/30 improved after first population; 3 distinct curves per function; replay of F9 n=10 run 0 bit-identical.
+- Anomalies investigated: F1 0.37-1.24 at 10k -> 2.3e-5 at 200k; P=50 0.0037-0.040 vs P=200 10.5-33.8; pm=0 746-1023; pm=5/L 123-409. F3 improves at 200k for 2/3 seeds (27.4, 2.2e-4, 78.4). F6 1/1/3 at 10k -> 0/0/0 at 50k and with P=50. F5/F8 seed-dependent local minima; F16 gap ~1e-7 consistent with 16-bit resolution. No code defect.
+- Timing: n=10 0.02-0.04 s, n=50 0.09-0.18 s per run. Part A 446.97 s (7.45 min), Part B 489.33 s (8.16 min), combined 936.30 s (15.60 min). Decision: serial; no joblib; parallel/serial identity check not applicable, replay determinism shown.
+- Updated WORKLOG.md, CHECKLIST.md, ROADMAP.md. Step 4 closed; Step 5 next.
+## 2026-11-21 09:17:39 - Step 5 gate passed
+- Extended src/experiments.py with the production Part A runner: per-instance atomic shards, validation of rows/seeds/pm/evals/finite/monotone curves, resume by skipping valid shards, final assembly into partA_runs.parquet and partA_curves.npz.
+- Added tests/test_experiments.py (13 tests). Full suite: 98 passed in 2.34 s.
+- Ran .venv/bin/python -m src.experiments: 28/28 instances, 5880 runs, 7 min 54 s (estimate 7.45 min). Re-run skipped all shards and reassembled in 5.5 s.
+- results/partA_runs.parquet: 5880 rows, 14 columns, 840 per config, 210 per instance, 123607 bytes. results/partA_curves.npz: 5880 curves + sample_evals_P50/P100/P200, 3930788 bytes.
+- Independent audit: no duplicates/NaN, all 10000 evals, all final >= f* within tolerance, all curves finite/non-increasing/ending at final_best, seeds match plan, Step 4 baseline reproduced bit-for-bit.
+- Curve sampling: P=50/100 have 100 points; P=200 has 99 because 200 is already on the every-100 grid. Keys are <function>_n<n>_<slug>_r<run:02d>.
+- Updated WORKLOG.md, CHECKLIST.md, ROADMAP.md. Step 5 closed; no interpretation yet. Step 6 next.

@@ -1,0 +1,14 @@
+numpy
+scipy
+pandas
+pyarrow
+matplotlib
+joblib
+tqdm
+jinja2
+ipython
+ipykernel
+jupyter
+nbconvert
+nbformat
+pytest

@@ -1,0 +1,7 @@
+factor,factor_label,level,n_instances,wins,ties,losses,significant_wins,significant_losses,median_effect_ratio,infinite_ratios,factor_order,level_order
+P,Population size,P=50,28,22,1,5,18,3,0.429065857688797,0,0,0
+P,Population size,P=200,28,3,0,25,1,23,2.5505028138037087,0,0,1
+pc,Crossover probability,pc=0.6,28,1,1,26,0,13,1.1958693789052024,0,1,0
+pc,Crossover probability,pc=0.95,28,24,2,2,7,0,0.9225356561152824,0,1,1
+pm,Mutation rate,pm=0.1/L,28,0,0,28,0,28,3.1145756891641936,0,2,0
+pm,Mutation rate,pm=5/L,28,1,0,27,0,25,2.2828264930366715,0,2,1

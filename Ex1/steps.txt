@@ -1,0 +1,225 @@
+Step 1. Do not write algorithm code yet.
+(1) Summarize the assignment in English: every deliverable and constraint (budget, runs,
+    grids, dimensions, comparison rules, paper questions).
+(2) Verify offline: python imports (numpy, scipy, pandas, pyarrow, matplotlib, joblib,
+    jinja2), pytest runs, kernel "ecsi-hw1" exists, latexmk/xelatex compile a hello-world
+    report/main.tex (xepersian if Persian).
+(3) Create the repo layout and a README.md with exact commands to reproduce everything.
+(4) List every ambiguity you see, with a proposed default and why.
+(5) Compute plan: number of instances (28), configs (7 per instance), runs (30), and total
+    evaluations for Part A; same for Part B with the variants listed in Step 7.
+Gate: I approve your questions and defaults.
+
+
+
+Step 2. Implement src/benchmarks.py.
+Each function maps an array (pop, n) to (pop,), fully vectorized. A small record per
+function holds: id, name, per-variable lo/hi, dimension rule (variable or fixed value),
+known optimum point(s), known f*, and the properties from the master prompt
+(modality, separable, optimum_at_center).
+tests/test_benchmarks.py:
+ - f(x*) equals f* within 1e-6 (F8 within 1e-3 per n; F6 at 0 and at 0.49 and -0.5;
+   F16 at both optima within 1e-4).
+ - A single point (n,) and a batch (pop,n) both work; output shape correct.
+ - Hand-computed values at 2-3 simple points per function (put the arithmetic in a
+   comment).
+ - The vectorized output equals a naive Python-loop reference on 100 random points for
+   each function and for n in {2,10}.
+ - F12 penalty is exactly zero for |x|<=10 and positive outside; F11 uses sqrt(i) with i
+   starting at 1; F3 is the cumulative-sum form.
+Gate: pytest passes. In IPython, plot 2-D slices of F1, F9, F10, F16 and the 1-D
+function F8 (n=1) to confirm they look right, and show me the figures.
+
+
+
+
+Step 3. Implement src/ga.py: binary GA vectorized over the population.
+- decode(bits, lo, hi, bits_per_var) -> reals. bits shape (pop, n*b); lo/hi are
+  per-variable arrays; bits_per_var is a per-variable integer array (Part B needs both).
+  Use x = lo + (hi-lo)*int/(2^b-1).
+- tournament selection of size 2, with replacement, ties broken uniformly at random.
+  Comment WHY: comparison-based so minimization needs no transformation; equals linear
+  ranking with bias 2.0 (Whitley 10.1).
+- one-point crossover: shuffle the selected pool, pair consecutive strings, with
+  probability pc per pair pick a cut uniform in 1..L-1 and swap tails; otherwise copy.
+- bit-flip mutation: each bit flips independently with probability pm.
+- replacement: generational with 1 elite. Elite copied unchanged, keeps its objective
+  value, NOT re-evaluated. Each generation builds P-1 offspring (generate pairs, discard
+  surplus offspring before evaluation if P-1 is odd) and evaluates only those.
+- budget: a single counter of objective evaluations actually performed, initialization
+  included. Stop at exactly max_evals; if the last generation does not fit, evaluate only
+  as many offspring as the remaining budget allows (the elite is still kept).
+- return: best_so_far array of length max_evals (best value after each evaluation),
+  final best value, best x, n_evals_used. RNG is a numpy Generator passed in.
+- signature: run_ga(objective, lo, hi, bits_per_var, pop_size, pc, pm, max_evals, rng).
+Write tests/test_ga.py:
+ - decode endpoints equal lo and hi; encode/decode round trip within one resolution step.
+ - pc=0, pm=0: offspring equal the tournament winners.
+ - crossover preserves, per pair and per column, the multiset of bits; cut points are
+   uniform in 1..L-1 (chi-square loose check).
+ - empirical mutation rate over 1e6 bits within 2% relative of pm.
+ - n_evals_used == 10000 exactly for P in {50,100,200}, plus odd cases (P=30,
+   max_evals=100; P=7, max_evals=50; max_evals smaller than P).
+ - same seed -> identical best_so_far; different seeds -> different curves.
+ - best_so_far is non-increasing and its last element equals the final best.
+ - the final best equals the objective at best x (re-evaluating once in the test only).
+ - on Sphere n=10 the GA beats pure uniform random search with the same budget in at
+   least 18 of 20 seeds.
+Gate: pytest passes. In IPython run one GA on Rastrigin n=10 and plot the convergence
+curve; show me.
+
+
+
+Step 4. In a notebook, run the baseline (P=100, pc=0.8, pm=1/L) on all ten functions
+(n=10 for variable ones, 3 runs each). Report wall time per run, final values vs the known
+f*, and plot the curves on log scale where useful. Investigate every suspicious thing
+(value below f*, curve that never moves, NaN/inf, identical results across seeds, a result
+suspiciously exact) BEFORE moving on; fix or explain it in WORKLOG.
+Then time one run at n=50 (L=800) for P=50,100,200 and estimate total time for Part A
+(28 instances x 7 configs x 30 runs) and Part B. Add joblib parallelism (one task per run,
+seeds spawned in advance, results ordered deterministically) only if the estimate is
+over ~30 minutes. Confirm parallel and serial give identical results for the same seeds.
+Gate: no unexplained anomalies; I see the timing estimate.
+
+
+Step 5. Implement src/experiments.py and run Part A.
+Instances: the 10 functions; F1,F3,F5,F6,F8,F9,F10,F11,F12 at n in {10,30,50}; F16 at
+n=2. (28 instances.)
+Configs (7 unique per instance): baseline P=100, pc=0.8, pm=1/L; OFAT on P in {50,200},
+pc in {0.6,0.95}, pm in {0.1/L, 5/L}, other factors at baseline.
+30 independent runs per config, 10000 evaluations each, seeds from
+SeedSequence(master).spawn(...); the seed for run r of an instance must NOT depend on the
+config (so configs share seeds per run index; document this).
+Save: results/partA_runs.parquet with one row per run (function, n, L, P, pc, pm, run,
+seed, final_best, evals_used, f_star, wall_time) and results/partA_curves.npz with
+best-so-far values sampled at evaluations {P, 200, 300, ..., 10000} (every 100, plus the
+first full-population point and the last).
+Assertions in code: evals_used == 10000 in every row; row count equals the plan; no NaN;
+final_best >= f_star - 1e-6 for every row (F8: tolerance per n).
+Make the run resumable per instance (skip instances already saved) so a crash does not
+lose work.
+Gate: files exist, assertions pass. Do not interpret anything yet.
+
+
+
+Step 6. Implement src/stats.py and src/plots.py. Use results/ only.
+Tables (written as .tex by code, not typed): for every instance and config: mean, std,
+median, best (min) of final_best over 30 runs. A compact table for the baseline across all
+instances. Use scientific notation for values spanning many orders of magnitude.
+Convergence figures (vector PDF, labelled axes, log y where values span orders of
+magnitude): per instance, median best-so-far vs evaluations with an interquartile band for
+the baseline; OFAT overlays with one panel each for P, pc, pm.
+Sensitivity analysis: for each factor and instance, the median at each level; Wilcoxon
+rank-sum of each non-baseline level vs baseline, Holm-corrected within each
+instance/factor family; mark cells with adjusted p<0.05. Summarize: which setting wins how
+often, whether any setting is consistently good, effect sizes (median ratio), and how the
+effects change with n. State clearly that OFAT cannot detect interactions.
+Add a per-function "difficulty" table: gap to f*, success rate to reach a threshold you
+define and document (e.g. within 1e-2 of f* for functions with f*=0), to cover the
+course's "evaluations to threshold" lens at the end-of-budget level only.
+Then write in WORKLOG what the data shows, including surprises. Interpret from the data
+first, not from the paper.
+Gate: all tables and figures regenerate from one script or notebook cell.
+
+
+
+Step 7. Implement src/partition.py.
+Method: split the domain of variable x1 into k equal intervals, k in {2,4}. Also a 2x2
+split over x1 and x2 (4 regions). Each region runs run_ga from src/ga.py with its own
+lo/hi arrays, population P/k, and a budget of floor(10000/k) evaluations, with the
+remainder distributed so the total across regions is exactly 10000. Total individuals
+equal P (document rounding if P/k is not an integer; with P=100 and k in {2,4} it is exact;
+with P=50 and k=4 it is not, so use only the baseline P=100 for Part B). Final answer =
+minimum over regions. The combined best-so-far curve is indexed by global evaluation
+count; interleave regions round-robin (evaluation j of region 0, evaluation j of region
+1, ...) and document this convention.
+Variants (switchable by parameters):
+ (a) equal bits: 16 bits per variable in every region (finer grid inside regions). This is
+     the default method.
+ (b) equal resolution: 16 - log2(k) bits on the split variable (2x2: both split variables)
+     so that every decoded grid point is also a grid point of the single GA.
+ (c) cut location: k=2 only, cut at 37% of the range of x1 instead of the midpoint
+     (regions unequal; give each region budget and population in proportion to its width,
+     keeping the totals exact).
+ (d) overlap: k=2 only, midpoint cut, regions overlap by delta=5% of the sub-interval
+     width on each side of the cut.
+Tests: regions cover the full domain with no gap (variants a, b, c); the decoded points
+all lie inside their region (or margin for d); total evaluations are exactly 10000 for
+k in {2,4}, 2x2, and variants c and d; k=1 reproduces the single GA exactly for the same
+seed; for variant (b) the set of decoded values on the split variable is a subset of the
+single GA's grid; the combined curve is non-increasing and its last value equals the
+minimum over regions.
+Gate: pytest passes. In WORKLOG explain how the final answer is picked and how boundary
+points are handled.
+
+
+
+Step 8. Compare the single GA with the partitioned variants, equal total budget (10000
+evals) and equal total individuals (P=100), pc=0.8, pm=1/L, on all ten functions
+(28 instances), 30 runs per method.
+Methods: single GA (reuse the Part A baseline rows, same seeds); k=2(a); k=4(a); 2x2(a);
+k=2(b); k=4(b); k=2(c) offset 37%; k=2(d) overlap. Note pm=1/L is defined by the
+chromosome length of each region (bits differ slightly in variant b); document the choice.
+Outputs, all generated by code:
+ - per instance, mean/std/median/best for every method; .tex tables.
+ - win/tie/loss versus the single GA via Wilcoxon rank-sum with Holm correction (alpha
+   0.05); a summary table counting wins/ties/losses per method across the 28 instances.
+ - convergence plots: single GA vs each variant (median + IQR).
+ - analyses: (1) center-optimum functions F1,F3,F6,F9,F10,F11: midpoint vs offset cut;
+   (2) off-center/boundary functions F5,F8,F12 and F16; (3) how the gap changes with n
+   (10 vs 30 vs 50); (4) whether (a) vs (b) differ (does resolution explain the gains?);
+   (5) for each case where a partitioned variant loses significantly, log which region
+   held the final best and where the known optimum lies relative to the cuts, then say
+   whether the optimum was excluded, sat on a cut, or neither.
+Gate: results saved; tables and figures regenerate from one script. Do not interpret yet.
+
+
+Step 9. Write report/main.tex (English unless REPORT_LANGUAGE says otherwise). Use only
+generated tables and figures. Sections:
+1 Introduction (2-3 short paragraphs).
+2 Implementation: a table of decisions with one-line justifications: encoding and
+  precision (16 bits; resolution per function; L=16n), decoding, selection (tournament;
+  why no fitness transformation for minimization), replacement and elitism, crossover,
+  mutation, budget accounting (initialization counts; elite not re-evaluated; generations
+  per P), seeding.
+3 Protocol: functions table (domain, dimension rule, modality, separability, optimum
+  location; the F8/F9 slide-label note), why F16 is fixed at 2, runs, budget, grids, OFAT
+  and its limit, statistics.
+4 Part A results and discussion: how dimension, modality, separability, encoding
+  precision (resolution, Hamming cliffs, L=16n, pm=1/L) and parameters influenced results;
+  structure the discussion by the course's four lenses (final value, consistency,
+  robustness across functions, convergence dynamics). Every statement points at a
+  table/figure.
+5 Part B: how regions are formed, boundary handling, final answer, results, advantages,
+  failure modes tied to observed cases (optimum excluded or on a cut, artificial boundary
+  effects, resolution confound from (a) vs (b), scaling with n: splitting all dimensions
+  gives 2^n regions, splitting one variable divides the space by only k, smaller
+  populations per region).
+6 Paper questions. Q1: map each canonical GA component in Whitley (encoding, evaluation vs
+  fitness, selection into an intermediate population, crossover with pc, mutation with pm,
+  generations; also replacement variants, island and cellular models) to specific
+  functions in our code, listing deviations (tournament instead of fitness-proportional,
+  elitism) with reasons. Q2: which paper ideas explain our sensitivity results (schema
+  disruption terms pc*Delta(H)/(L-1) and (1-pm)^o(H); N/2^o sampling; premature
+  convergence and mutation as background operator; small populations acting like
+  hill-climbers; selection pressure; positional bias of 1-point crossover given adjacent
+  bits per variable), citing sections; and which of OUR results the paper does NOT explain,
+  stated explicitly (e.g. the P vs number-of-generations trade-off under a fixed budget,
+  parameter interactions that OFAT misses, behaviour on specific functions). The schema
+  theorem is a one-generation lower bound (Whitley section 6). Use only results that
+  exist in our files.
+7 Limitations: OFAT, 16-bit precision, one baseline for Part B, partitioning only on x1
+  (and x1,x2), results specific to our tournament+elitism choice.
+Appendix: reproduction commands, seeds, library versions (requirements.lock.txt).
+Compile with latexmk, leaving no unexplained warnings.
+Then audit: (1) from a clean checkout and fresh kernel, re-run with the README commands
+and confirm identical results under the same seeds; (2) pytest; (3) script that checks
+every number quoted in the report against the results files; (4) grep the report for the
+banned phrases and for hand-typed numbers; (5) checklist against the assignment (Part A
+items 1-5, Part B items 1-3, paper questions 1-2); (6) list every deviation and open issue
+in WORKLOG and in the limitations section. Reply with a pass/fail checklist.
+Gate: the PDF builds from scratch and the audit checklist is reported.
+
+
+
+

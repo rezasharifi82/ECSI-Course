@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Sensitivity summary across all 28 instances. A win means a lower median final value than the baseline. Significant counts use Holm-adjusted $p<0.05$. The median gap ratio uses finite ratios only; the last column counts infinite ratios, which occur when the baseline median equals $f^*$ and the level does not.}
+\label{tab:partA-sensitivity-summary}
+\begin{tabular}{llrrrrrrr}
+\toprule
+Factor & Level & Wins & Ties & Losses & Sig. wins & Sig. losses & Median ratio & Inf. \\
+\midrule
+Population size & P=50 & 22 & 1 & 5 & 18 & 3 & 0.429066 & 0 \\
+Population size & P=200 & 3 & 0 & 25 & 1 & 23 & 2.5505 & 0 \\
+Crossover probability & pc=0.6 & 1 & 1 & 26 & 0 & 13 & 1.19587 & 0 \\
+Crossover probability & pc=0.95 & 24 & 2 & 2 & 7 & 0 & 0.922536 & 0 \\
+Mutation rate & pm=0.1/L & 0 & 0 & 28 & 0 & 28 & 3.11458 & 0 \\
+Mutation rate & pm=5/L & 1 & 0 & 27 & 0 & 25 & 2.28283 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}

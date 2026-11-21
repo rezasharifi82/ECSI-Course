@@ -1,0 +1,19 @@
+factor,factor_label,level,n,n_functions,wins,ties,losses,significant_wins,significant_losses,median_effect_ratio,infinite_ratios,factor_order,level_order
+P,Population size,P=50,10,9,6,0,3,4,3,0.9242839456352122,0,0,0
+P,Population size,P=50,30,9,8,0,1,6,0,0.23533488916965414,0,0,0
+P,Population size,P=50,50,9,8,0,1,8,0,0.3186692053311955,0,0,0
+P,Population size,P=200,10,9,2,0,7,0,6,2.8849079362046828,0,0,1
+P,Population size,P=200,30,9,1,0,8,1,8,3.4003849237240487,0,0,1
+P,Population size,P=200,50,9,0,0,9,0,8,2.179508719682523,0,0,1
+pc,Crossover probability,pc=0.6,10,9,1,1,7,0,1,1.1601073935439867,0,1,0
+pc,Crossover probability,pc=0.6,30,9,0,0,9,0,4,1.2817987382833387,0,1,0
+pc,Crossover probability,pc=0.6,50,9,0,0,9,0,8,1.1467356221555114,0,1,0
+pc,Crossover probability,pc=0.95,10,9,7,1,1,1,0,0.9420195630199341,0,1,1
+pc,Crossover probability,pc=0.95,30,9,8,0,1,4,0,0.891984456325708,0,1,1
+pc,Crossover probability,pc=0.95,50,9,9,0,0,2,0,0.9191514320666749,0,1,1
+pm,Mutation rate,pm=0.1/L,10,9,0,0,9,0,9,3.5,0,2,0
+pm,Mutation rate,pm=0.1/L,30,9,0,0,9,0,9,4.2581385233457105,0,2,0
+pm,Mutation rate,pm=0.1/L,50,9,0,0,9,0,9,3.007434408694962,0,2,0
+pm,Mutation rate,pm=5/L,10,9,0,0,9,0,9,6.766876951750738,0,2,1
+pm,Mutation rate,pm=5/L,30,9,0,0,9,0,8,3.883643223071593,0,2,1
+pm,Mutation rate,pm=5/L,50,9,1,0,8,0,7,1.5219185575596927,0,2,1
