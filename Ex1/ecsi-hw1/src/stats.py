@@ -352,7 +352,9 @@ def format_p(p_value: float, significant: bool) -> str:
         body = r"<10^{-4}"
     else:
         body = f"{p_value:.3f}"
-    return f"${body}{'^{*}' if significant else ''}$"
+    if significant:
+        return f"${{{body}}}^{{*}}$"
+    return f"${body}$"
 
 
 def _write_table(
