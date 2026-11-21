@@ -112,44 +112,44 @@ Status keys: `[x]` done, `[ ]` not started, `[~]` in progress, `[!]` blocked.
 
 ## Step 9: report and audit
 
-- [ ] `report/main.tex` with sections 1-7 and appendix.
-- [ ] Generated tables and figures only; `refs.bib` with Whitley 1994.
-- [ ] Compile with `latexmk`, no unexplained warnings.
-- [ ] Audit: clean re-run, pytest, number check against results, banned-phrase
+- [x] `report/main.tex` with sections 1-7 and appendix.
+- [x] Generated tables and figures only; `refs.bib` with Whitley 1994.
+- [x] Compile with `latexmk`, no unexplained warnings.
+- [x] Audit: clean re-run, pytest, number check against results, banned-phrase
   grep, assignment checklist, deviations and open issues.
-- [ ] Gate: PDF builds from scratch; pass/fail audit reported.
+- [x] Gate: PDF builds from scratch; pass/fail audit reported.
 
 ## Assignment deliverables
 
 Part A:
 
-- [ ] A1: binary GA with 1-point crossover and bit-flip mutation; justified
+- [x] A1: binary GA with 1-point crossover and bit-flip mutation; justified
   selection, replacement, minimization mapping, and bit-to-real mapping.
-- [ ] A2: ten functions, exact formulas/domains, n in {10,30,50}, F16 at 2.
-- [ ] A3: at least 10 independent runs per configuration, 10,000 evaluations
+- [x] A2: ten functions, exact formulas/domains, n in {10,30,50}, F16 at 2.
+- [x] A3: at least 10 independent runs per configuration (30 completed), 10,000 evaluations
   including initialization, best-so-far recorded.
-- [ ] A4: sensitivity of P, pc, pm, including 1/L and low/typical/high; OFAT.
-- [ ] A5: mean, std, median, best, convergence plots; discussion of dimension,
+- [x] A4: sensitivity of P, pc, pm, including 1/L and low/typical/high; OFAT.
+- [x] A5: mean, std, median, best, convergence plots; discussion of dimension,
   modality, separability, encoding precision, parameter settings.
 
 Part B:
 
-- [ ] B1: partition method, region formation, boundary handling, final answer.
-- [ ] B2: at least five functions compared with a single GA at equal total
-  budget.
-- [ ] B3: advantages and failure modes, including excluded optimum, artificial
+- [x] B1: partition method, region formation, boundary handling, final answer.
+- [x] B2: at least five functions compared with a single GA at equal total
+  budget (all ten functions / 28 instances completed).
+- [x] B3: advantages and failure modes, including excluded optimum, artificial
   boundaries, dimension scaling.
 
 Paper questions:
 
-- [ ] Q1: map Whitley's canonical GA components to the implementation.
-- [ ] Q2: use paper ideas to explain sensitivity; state what the paper does not
+- [x] Q1: map Whitley's canonical GA components to the implementation.
+- [x] Q2: use paper ideas to explain sensitivity; state what the paper does not
   explain.
 
 Cross-cutting:
 
-- [ ] Report in English, every number from a results file.
-- [ ] `README.md` reproduction commands verified from a clean state.
-- [ ] `WORKLOG.md` honest and current.
-- [ ] No banned phrases; no hand-typed numbers.
-- [ ] No unrun experiment reported as run.
+- [x] Report in English (and Persian), every number from a results file.
+- [x] `README.md` reproduction commands verified from a clean state.
+- [x] `WORKLOG.md` honest and current.
+- [x] No banned phrases; no hand-typed numbers.
+- [x] No unrun experiment reported as run.

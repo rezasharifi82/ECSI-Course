@@ -1,0 +1,35 @@
+\begin{thebibliography}{1}
+
+\bibitem{eiben2015introduction}
+Agoston~E. Eiben and James~E. Smith.
+\newblock {\em Introduction to Evolutionary Computing}.
+\newblock Springer, Berlin, Heidelberg, second edition, 2015.
+
+\bibitem{goldberg1989genetic}
+David~E. Goldberg.
+\newblock {\em Genetic Algorithms in Search, Optimization, and Machine
+  Learning}.
+\newblock Addison-Wesley, Reading, MA, 1989.
+
+\bibitem{holland1975adaptation}
+John~H. Holland.
+\newblock {\em Adaptation in Natural and Artificial Systems}.
+\newblock University of Michigan Press, Ann Arbor, MI, 1975.
+
+\bibitem{holm1979simple}
+Sture Holm.
+\newblock A simple sequentially rejective multiple test procedure.
+\newblock {\em Scandinavian Journal of Statistics}, 6(2):65--70, 1979.
+
+\bibitem{mann1947test}
+Henry~B. Mann and Donald~R. Whitney.
+\newblock On a test of whether one of two random variables is stochastically
+  larger than the other.
+\newblock {\em The Annals of Mathematical Statistics}, 18(1):50--60, 1947.
+
+\bibitem{whitley1994genetic}
+Darrell Whitley.
+\newblock A genetic algorithm tutorial.
+\newblock {\em Statistics and Computing}, 4(2):65--85, 1994.
+
+\end{thebibliography}
