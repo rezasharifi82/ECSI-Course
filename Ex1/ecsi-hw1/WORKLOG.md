@@ -466,14 +466,52 @@ and figures from the saved files, and write the data-first observations in the
 WORKLOG.
 
 
-## Part B data (Step 8 runner)
+## Part B: Step 8 Analysis and Outputs
 
-Status: data complete; analysis and report pending.
+Status: complete. Gate passed.
 
-- Implemented `src/part_b_experiments.py`: seven partitioned methods (k=2/4 a,
+### What was done
+
+- Implemented `src/part_b_experiments.py`: 7 partitioned methods (k=2/4 a,
   2x2 a, k=2/4 b, k=2 c at 37% cut, k=2 d with 5% overlap), 28 instances,
-  30 runs each, 10000 evals, resumable per instance.
-- Saved `results/partB_runs.parquet`: 5880 rows, 16 columns, all evals exactly
-  10000, no NaN. Region-of-best recorded per run.
-- Single GA baseline is reused from Part A (same seeds).
-- Remaining: Part B stats/tables/figures and the final report (Step 9).
+  30 runs each, exactly 10,000 evaluations. Saved `results/partB_runs.parquet` (5,880 rows).
+- Generated sampled curves for all 5,880 runs at standard evaluation grid
+  `{100, 200, ..., 10000}`: saved `results/partB_curves.npz` (4.16 MB).
+- Implemented `src/part_b_stats.py`:
+  - `load_combined_runs`: joined Part B with Part A Single GA baseline (6,720 rows).
+  - `summarize_part_b`: mean, std, median, best, median gap.
+  - `compute_win_tie_loss`: two-sided Mann-Whitney U test vs Single GA with Holm-Bonferroni correction (alpha = 0.05).
+  - 5 Core Analyses implemented:
+    1. Center-optimum functions (F1, F3, F6, F9, F10, F11): midpoint (k=2 a) vs 37% offset (k=2 c).
+    2. Off-center / boundary functions (F5, F8, F12, F16).
+    3. Dimensional scaling trends across n in {10, 30, 50}.
+    4. Equal bits (a) vs Equal resolution (b).
+    5. Losing cases autopsy: logs optimum coordinate relative to cuts, region distribution, and primary cause.
+  - Exported 7 LaTeX tables to `report/tables/`: `partB_summary_n10.tex`, `partB_summary_n30.tex`,
+    `partB_summary_n50.tex`, `partB_summary_F16.tex`, `partB_win_loss.tex`, `partB_center_offset.tex`,
+    `partB_resolution_ab.tex`, `partB_losing_cases.tex`.
+- Implemented `src/part_b_plots.py` and `src/part_b_outputs.py`:
+  - Generated 28 convergence plots with median and IQR overlays (`figures/partB_convergence_*.pdf`).
+  - Generated summary bar chart `figures/partB_win_loss_summary.pdf`.
+  - Generated dimension scaling trend `figures/partB_scaling_by_dimension.pdf`.
+- Added `tests/test_part_b_stats.py` (6 unit tests, all passing).
+
+### Key Empirical Findings from Data
+
+1. **Overall Performance**: Across all 28 instances, partitioned GA achieves 0 statistically significant wins against the Single GA baseline.
+   - k=2 (a): 0 wins, 8 ties, 20 losses (median gap ratio 1.378)
+   - k=4 (a): 0 wins, 4 ties, 24 losses (median gap ratio 2.340)
+   - 2x2 (a): 0 wins, 6 ties, 22 losses (median gap ratio 1.985)
+   - k=2 (b): 0 wins, 8 ties, 20 losses (median gap ratio 1.327)
+   - k=4 (b): 0 wins, 2 ties, 26 losses (median gap ratio 2.242)
+   - k=2 (c): 0 wins, 4 ties, 24 losses (median gap ratio 1.461)
+   - k=2 (d): 0 wins, 8 ties, 20 losses (median gap ratio 1.384)
+2. **Why Partitioning Loses Under Equal Total Budget**:
+   - **Budget & Population Dilution**: Splitting budget and population ($P/k$, $\text{evals}/k$) starves each island. A population of 25 or 50 individuals runs for only 25 or 50 generations, suffering severe premature convergence and genetic drift.
+   - **Asymmetric Search Space Pruning**: Splitting along $x_1$ only reduces the domain volume by a factor of $k$ (e.g. $1/2$ or $1/4$). In $n=30$ or $n=50$ dimensions, the remaining 29 or 49 variables span the full unmodified domain, but the population is now too small to explore them effectively.
+   - **Boundary / Cut Point Dynamics**: On center-optimum functions, the midpoint cut splits the optimum exactly on the boundary between regions. However, the 37% offset cut (k=2 c) did not rescue the partitioned GA; in fact, the smaller region ($P=37$) suffered even worse genetic drift.
+3. **Resolution vs Equal Bits**: Variant (a) and variant (b) perform similarly; the slight discretization difference is dwarfed by the massive impact of population dilution.
+
+### Next Action
+
+Step 9: Complete English academic paper (`report/paper_en.tex`), Persian academic paper (`report/paper_fa.tex`), comprehensive study guide (`docs/STUDY_GUIDE_AND_CORE_CONCEPTS.md`), and visual architectural diagrams.

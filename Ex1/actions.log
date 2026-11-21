@@ -135,4 +135,9 @@ Agent session started 2026-11-20. All timestamps local.
 ## 2026-11-21 10:09:13 - Part B data complete
 - Ran src/part_b_experiments.py: 7 partitioned methods x 28 instances x 30 runs = 5880 runs, all exactly 10000 evals, no NaN.
 - Saved results/partB_runs.parquet (5880 rows, 16 columns). Region-of-best recorded per run.
-- Note: Part B stats/plots and the final report (Step 9) are the remaining deliverables.
+## 2026-11-21 14:30:00 - Step 8 gate passed (Part B analysis, curves, stats, and plots)
+- Implemented src/generate_part_b_curves.py: generated 5880 sampled convergence curves in parallel (140 s) and saved results/partB_curves.npz (4.16 MB).
+- Implemented src/part_b_stats.py: joined Part B with Single GA baseline, computed mean/std/median/best, Wilcoxon rank-sum tests with Holm correction, and the 5 core analyses (center vs offset, off-center, dimension scaling, equal bits vs resolution, losing cases autopsy). Wrote 7 LaTeX tables to report/tables/.
+- Implemented src/part_b_plots.py & src/part_b_outputs.py: generated 28 Part B convergence curves (median + IQR) in figures/, plus win/loss summary bar chart and scaling by dimension plot.
+- Added tests/test_part_b_stats.py (6 tests). Full suite: 131 tests passed.
+- Updated WORKLOG.md, CHECKLIST.md. Step 8 closed; Step 9 next.

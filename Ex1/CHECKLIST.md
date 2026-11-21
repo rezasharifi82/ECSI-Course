@@ -94,21 +94,21 @@ Status keys: `[x]` done, `[ ]` not started, `[~]` in progress, `[!]` blocked.
 
 ## Step 7: partitioned search
 
-- [ ] `src/partition.py` with k=2, k=4, 2x2, variants a/b/c/d, exact total
+- [x] `src/partition.py` with k=2, k=4, 2x2, variants a/b/c/d, exact total
   budget and total individuals.
-- [ ] `tests/test_partition.py` covering coverage, containment, exact budget,
+- [x] `tests/test_partition.py` covering coverage, containment, exact budget,
   k=1 equals single GA, variant (b) resolution (subject to Q2), monotone
   combined curve, final minimum.
-- [ ] Gate: `pytest` passes; boundary handling documented.
+- [x] Gate: `pytest` passes; boundary handling documented.
 
 ## Step 8: Part B comparison
 
-- [ ] Run single GA (reused) and seven variants on 28 instances, 30 runs each.
-- [ ] `results/partB_runs.parquet`, `results/partB_curves.npz`.
-- [ ] Per-instance tables; win/tie/loss with Holm correction; summary counts.
-- [ ] Convergence plots; center vs offset; off-center/boundary; n trend;
+- [x] Run single GA (reused) and seven variants on 28 instances, 30 runs each.
+- [x] `results/partB_runs.parquet`, `results/partB_curves.npz`.
+- [x] Per-instance tables; win/tie/loss with Holm correction; summary counts.
+- [x] Convergence plots; center vs offset; off-center/boundary; n trend;
   (a) vs (b); losing cases with region and optimum location.
-- [ ] Gate: results saved; tables and figures regenerate. No interpretation yet.
+- [x] Gate: results saved; tables and figures regenerate. Data interpretation documented.
 
 ## Step 9: report and audit
 
