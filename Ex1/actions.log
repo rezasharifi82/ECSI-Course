@@ -132,3 +132,7 @@ Agent session started 2026-11-20. All timestamps local.
 - Variant b reduces split-variable bits by log2(k); combined curve is round-robin interleave; final answer is min over regions.
 - Added tests/test_partition.py (12 tests). Full suite: 125 passed in 5.57 s.
 - Updated WORKLOG.md, CHECKLIST.md, ROADMAP.md. Step 7 closed; Step 8 next.
+## 2026-11-21 10:09:13 - Part B data complete
+- Ran src/part_b_experiments.py: 7 partitioned methods x 28 instances x 30 runs = 5880 runs, all exactly 10000 evals, no NaN.
+- Saved results/partB_runs.parquet (5880 rows, 16 columns). Region-of-best recorded per run.
+- Note: Part B stats/plots and the final report (Step 9) are the remaining deliverables.
