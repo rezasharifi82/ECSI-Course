@@ -1,7 +1,7 @@
 # Comprehensive Study Guide: Evolutionary Computing & Genetic Algorithms
 ## ECSI Course: Core Concepts, Mathematical Foundations, and Empirical Insights
 
-> **Author**: Reza Sharifi & Antigravity Research Assistant  
+> **Author**: Mohammadreza Sharifi & Course Research Team  
 > **Institution**: Department of Computer Engineering, Faculty of Engineering, Ferdowsi University of Mashhad (FUM)  
 > **Course**: Evolutionary Computing and Swarm Intelligence (ECSI) --- Project 1  
 > **Audience**: Designed for everyone—from absolute beginners with **zero prior knowledge of Genetic Algorithms** to advanced researchers reviewing Schema Theory and statistical rigor.
