@@ -1,0 +1,19 @@
+\begin{table}[!htb]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{OFAT summary over all 28 instances. A win means a lower median final value than the baseline. Significance is Holm-adjusted $p<0.05$ within each instance and factor. Ratio is the median gap ratio (level/baseline); below 1 is better.}
+\label{tab:ofat}
+\begin{tabular}{llrrrrr}
+\toprule
+Factor & Level & W/T/L & Sig.\ wins & Sig.\ losses & Median ratio \\
+\midrule
+Population size & P=50 & 22/1/5 & 18 & 3 & 0.4291 \\
+ & P=200 & 3/0/25 & 1 & 23 & 2.551 \\
+Crossover probability & pc=0.6 & 1/1/26 & 0 & 13 & 1.196 \\
+ & pc=0.95 & 24/2/2 & 7 & 0 & 0.9225 \\
+Mutation rate & pm=0.1/L & 0/0/28 & 0 & 28 & 3.115 \\
+ & pm=5/L & 1/0/27 & 0 & 25 & 2.283 \\
+\bottomrule
+\end{tabular}
+\end{table}
