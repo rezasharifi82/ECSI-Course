@@ -87,31 +87,30 @@
 \label{fig:fa-flowchart}
 \end{figure}
 
-جدول~\ref{tab:fa-benchmarks} مشخصات کامل ده تابع محک ریاضی استاندارد را به همراه فرمول دقیق، دامنه جستجو و نقطه بهینه تئوریک نشان می‌دهد. ابعاد توابع F1 تا F12 برابر $n \in \{10, 30, 50\}$ و تابع F16 در ۲ بعد تعریف شده است. شکل~\ref{fig:fa-slices} خطوط کانتور سطوح پاسخ چهار تابع نمونه را نمایش می‌دهد. مقایسه‌ها با آزمون ناپارامتری من-ویتنی و تعدیل هولم-بونفرونی در سطح $\alpha=0.05$ انجام شده‌اند.
+جدول~\ref{tab:fa-benchmarks} مشخصات کامل ده تابع محک ریاضی استاندارد را به همراه دامنه جستجو و نقطه بهینه تئوریک نشان می‌دهد. ابعاد توابع F1 تا F12 برابر $n \in \{10, 30, 50\}$ و تابع F16 در ۲ بعد تعریف شده است. شکل~\ref{fig:fa-slices} خطوط کانتور سطوح پاسخ چهار تابع نمونه را نمایش می‌دهد. مقایسه‌ها با آزمون ناپارامتری من-ویتنی و تعدیل هولم-بونفرونی در سطح $\alpha=0.05$ انجام شده‌اند.
 
 \begin{table}[!htb]
 \centering
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\caption{مجموعه توابع محک استاندارد با فرمول‌های ریاضی و ستون بهینه برجسته.}
+\small
+\caption{مشخصات توابع محک و بهینه سراسری. ستون بهینه به رنگ آبی مشخص شده است.}
 \label{tab:fa-benchmarks}
 \begin{latin}
-\begin{tabular}{llp{7.2cm}ll>{\columncolor{paperblue}}r}
+\begin{tabularx}{\textwidth}{@{}llp{3.2cm}X>{\columncolor{paperblue}}r@{}}
 \toprule
-ID & Function & Mathematical Formula & Domain & Landscape Type & $f^*$ \\
+ID & Function & Search Domain & Landscape Properties & $f^*$ \\
 \midrule
-F1  & Sphere & $f_1(\mathbf{x}) = \sum_{i=1}^n x_i^2$ & $[-5.12, 5.12]^n$ & Unimodal, Separable & 0.0 \\
-F3  & Schwefel 1.2 & $f_3(\mathbf{x}) = \sum_{i=1}^n \left( \sum_{j=1}^i x_j \right)^2$ & $[-100, 100]^n$ & Unimodal, Non-separable & 0.0 \\
-F5  & Rosenbrock & $f_5(\mathbf{x}) = \sum_{i=1}^{n-1} [100(x_{i+1} - x_i^2)^2 + (x_i - 1)^2]$ & $[-30, 30]^n$ & Parabolic Valley, Non-sep. & 0.0 \\
-F6  & Step & $f_6(\mathbf{x}) = \sum_{i=1}^n \lfloor x_i + 0.5 \rfloor^2$ & $[-100, 100]^n$ & Plateaus, Separable & 0.0 \\
-F8  & Schwefel 2.26 & $f_8(\mathbf{x}) = -\sum_{i=1}^n x_i \sin(\sqrt{|x_i|})$ & $[-500, 500]^n$ & Multimodal, Separable & $-418.98n$ \\
-F9  & Rastrigin & $f_9(\mathbf{x}) = \sum_{i=1}^n [x_i^2 - 10\cos(2\pi x_i) + 10]$ & $[-5.12, 5.12]^n$ & Highly Multimodal, Separable & 0.0 \\
-F10 & Ackley & $f_{10}(\mathbf{x}) = -20\exp\left(-0.2\sqrt{\frac{1}{n}\sum x_i^2}\right) - \exp\left(\frac{1}{n}\sum\cos(2\pi x_i)\right) + 20 + e$ & $[-32, 32]^n$ & Multimodal, Non-separable & 0.0 \\
-F11 & Griewank & $f_{11}(\mathbf{x}) = \frac{1}{4000}\sum x_i^2 - \prod \cos(x_i/\sqrt{i}) + 1$ & $[-600, 600]^n$ & Multimodal, Non-separable & 0.0 \\
-F12 & Penalized 1 & $f_{12}(\mathbf{x}) = \frac{\pi}{n}\{10\sin^2(\pi y_1) + \sum (y_i-1)^2[1+10\sin^2(\pi y_{i+1})] + (y_n-1)^2\} + \sum u(x_i)$ & $[-50, 50]^n$ & Multimodal, Non-separable & 0.0 \\
-F16 & Six-Hump Camel & $f_{16}(\mathbf{x}) = (4 - 2.1 x_1^2 + x_1^4/3)x_1^2 + x_1 x_2 + (-4 + 4 x_2^2)x_2^2$ & $[-5, 5]^2$ & Multimodal, 6 local wells & $-1.0316$ \\
+F1  & Sphere & $[-100, 100]^n$ & Unimodal, Separable & 0.0 \\
+F3  & Schwefel 1.2 & $[-100, 100]^n$ & Unimodal, Non-separable & 0.0 \\
+F5  & Rosenbrock & $[-30, 30]^n$ & Parabolic Valley, Non-separable & 0.0 \\
+F6  & Step & $[-100, 100]^n$ & Discontinuous Plateaus, Separable & 0.0 \\
+F8  & Schwefel 2.26 & $[-500, 500]^n$ & Highly Multimodal, Separable & $-418.98n$ \\
+F9  & Rastrigin & $[-5.12, 5.12]^n$ & Highly Multimodal, Separable & 0.0 \\
+F10 & Ackley & $[-32, 32]^n$ & Multimodal Basin, Non-separable & 0.0 \\
+F11 & Griewank & $[-600, 600]^n$ & Multimodal with Product Term, Non-sep. & 0.0 \\
+F12 & Penalized 1 & $[-50, 50]^n$ & Multimodal with Boundary Penalties, Non-sep. & 0.0 \\
+F16 & Six-Hump Camel & $[-5, 5]^2$ & Multimodal (6 local minima, 2 global), Non-sep. & $-1.0316$ \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{latin}
 \end{table}
 
