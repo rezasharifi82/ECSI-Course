@@ -8,6 +8,7 @@
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{tabularx}
+\usepackage{colortbl}
 \usepackage{microtype}
 \usepackage{hyperref}
 \usepackage{caption}
@@ -15,9 +16,10 @@
 \usepackage{fancyhdr}
 \usepackage{xcolor}
 
-\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
-\setlength{\intextsep}{8pt plus 2pt minus 2pt}
-\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\definecolor{paperblue}{RGB}{232, 240, 254}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
 
 \hypersetup{colorlinks=true,linkcolor=blue!60!black,citecolor=red!60!black,urlcolor=blue!60!black}
 \graphicspath{{./}{../figures/}{figures/}}
@@ -30,7 +32,7 @@
 \setlength{\headheight}{14pt}
 
 \captionsetup{font=small,labelfont=bf}
-\setlength{\parskip}{0.25em}
+\setlength{\parskip}{0.3em}
 \setlength{\parindent}{0pt}
 
 \begin{document}
@@ -61,34 +63,25 @@
 \newpage
 
 % ---------------------------------------------------------------------------
-\begin{abstract}
-We evaluated a standard binary genetic algorithm on ten continuous benchmark functions across 28 test cases ($n=10, 30, 50$ plus 2D Camel). Every test ran under an exact, auditable budget of 10{,}000 function evaluations over 30 independent seeds (11{,}760 total runs). Part~A isolates parameter sensitivity for population size, crossover rate, and bit mutation. With a capped evaluation budget, smaller populations ($P=50$) decisively beat larger ones ($P=200$), winning on 22 of 28 benchmarks because they afford 200 generations of refinement instead of just 50. Mutation rate has a sharp sweet spot at $1/L$; straying to $0.1/L$ freezes alleles while $5/L$ shreds good solutions. Part~B evaluated seven domain partitioning setups. Splitting search spaces sounded promising on paper, but it scored zero wins across all 28 functions. Halving one dimension leaves the other 29 to 49 dimensions full-sized, while starving regional populations down to 25 individuals where genetic drift takes over. We map these findings directly to Darrell Whitley's 1994 tutorial and outline where classical schema theory breaks down.
-\end{abstract}
-
-\vspace{0.3cm}
-\hrule
-\vspace{0.5cm}
-
-% ---------------------------------------------------------------------------
 \section{Introduction}
 % ---------------------------------------------------------------------------
-Standard binary genetic algorithms rely on three operators: selection, crossover, and mutation. While textbook theory suggests larger populations preserve diversity and domain decomposition simplifies search, practical engineering always faces a strict evaluation budget. When evaluations are expensive, the real question is how to spend that finite allowance.
+Standard binary genetic algorithms rely on three fundamental operators: selection, crossover, and mutation. While textbook theory suggests larger populations preserve diversity and domain decomposition simplifies search, real-world engineering always faces a strict evaluation budget. When evaluations are expensive, the real question is how to spend that finite allowance effectively.
 
-We ran two core experiments to find out:
+We ran two core empirical investigations under an exact, auditable budget of 10{,}000 function evaluations across 28 distinct problem instances with 30 independent seeds (11{,}760 total runs):
 \begin{itemize}
-    \item \textbf{Part A (Parameter Sensitivity)}: We varied population size ($P \in \{50, 100, 200\}$), crossover rate ($p_c \in \{0.6, 0.8, 0.95\}$), and bit-flip mutation ($p_m \in \{0.1/L, 1/L, 5/L\}$) one factor at a time across 28 benchmark instances.
-    \item \textbf{Part B (Spatial Domain Partitioning)}: We split the domain into $k=2$ or $k=4$ sub-regions along $x_1$ (and $x_1, x_2$), allocating equal shares of the 10{,}000 evaluation budget to each regional GA.
+    \item \textbf{Part A (Parameter Sensitivity)}: We varied population size ($P \in \{50, 100, 200\}$), crossover probability ($p_c \in \{0.6, 0.8, 0.95\}$), and bit-flip mutation rate ($p_m \in \{0.1/L, 1/L, 5/L\}$) one factor at a time across all 28 benchmark instances.
+    \item \textbf{Part B (Spatial Domain Partitioning)}: We split the domain into $k=2$ or $k=4$ sub-regions along $x_1$ (and $x_1, x_2$), allocating equal shares of the 10{,}000 evaluation budget and population to each regional GA.
 \end{itemize}
 
 % ---------------------------------------------------------------------------
-\section{Algorithm Design and Test Suite}
+\section{Algorithm Design and Benchmark Suite}
 % ---------------------------------------------------------------------------
-Table~\ref{tab:design} details our implementation choices, and Figure~\ref{fig:flowchart} outlines the operational loop. We use a generational binary GA with 1-elitism, 2-tournament selection, 1-point crossover, and bit-flip mutation. 
+Table~\ref{tab:design} details our implementation choices, and Figure~\ref{fig:flowchart} outlines the operational sequence. We use a generational binary GA with 1-elitism, 2-tournament selection, 1-point crossover, and bit-flip mutation. All formulas in the workflow are evaluated directly on the continuous domain via uniform unsigned integer decoding.
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.62\textwidth]{flowchart_ga.pdf}
-\caption{Operational sequence of our vectorized binary GA with elitism and strict budget accounting.}
+\includegraphics[width=0.88\textwidth]{flowchart_ga.pdf}
+\caption{Operational sequence of the vectorized binary GA with elitism, mathematical decoding, and strict budget accounting.}
 \label{fig:flowchart}
 \end{figure}
 
@@ -98,23 +91,47 @@ Table~\ref{tab:design} details our implementation choices, and Figure~\ref{fig:f
 \setlength{\tabcolsep}{4pt}
 \caption{Implementation decisions.}
 \label{tab:design}
-\begin{tabularx}{\textwidth}{@{}p{2.3cm}>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}p{2.4cm}>{\columncolor{paperblue}}p{2.6cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
-Component & Decision and Rationale \\
+Component & Selected Setting & Rationale and Theoretical Justification \\
 \midrule
-Encoding & 16 bits per dimension ($L=16n$), yielding 65{,}536 discrete grid points per variable. \\
-Decoding & Uniform linear map $x_j = \mathrm{lo}_j + (\mathrm{hi}_j - \mathrm{lo}_j) u_j / (2^{16} - 1)$. \\
-Selection & Binary tournament ($k=2$, with replacement). Comparison-based; needs zero fitness scaling for minimization and equals linear ranking with bias 2.0 in expectation \cite{whitley1994genetic}. \\
-Crossover & 1-point crossover with probability $p_c$; uniform cut position. \\
-Mutation & Independent bit-flip with rate $p_m$. Default $p_m = 1/L$ averages 1 bit flip per string. \\
-Elitism & 1-elite carried forward without re-evaluation, strictly conserving evaluations. \\
-Budget & Exactly 10{,}000 evaluations per run. Initialization counts; final generation truncated. \\
-Seeds & Master seed 20261120 spawned via \texttt{numpy.random.SeedSequence} into paired runs. \\
+Encoding & 16 bits / dimension & Discretizes domain into $2^{16}=65{,}536$ levels ($L=16n$). \\
+Decoding & Uniform linear map & $x_j = \mathrm{lo}_j + (\mathrm{hi}_j - \mathrm{lo}_j) u_j / (2^{16} - 1)$, ensuring uniform grid spacing. \\
+Selection & Binary tournament & Size $k=2$, with replacement. Comparison-based; invariant to monotonic scaling and matches linear ranking with $\eta^+=2.0$ \cite{whitley1994genetic}. \\
+Crossover & 1-point crossover & Uniform random cut locus; applied with probability $p_c$. \\
+Mutation & Bit-flip mutation & Independent flip probability $p_m$. Baseline $1/L$ gives $\mathbb{E}[\text{flips}] = 1.0$. \\
+Replacement & 1-Elite Generational & Best individual preserved without re-evaluation, strictly conserving evaluations. \\
+Budget & Exactly 10{,}000 evals & Initialization included; run halts immediately upon reaching evaluation 10{,}000. \\
+Seeds & SeedSequence & Master seed 20261120 spawned into 840 independent paired run seeds. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-We test ten standard continuous functions: Sphere (F1), Schwefel 1.2 (F3), Rosenbrock (F5), Step (F6), Schwefel 2.26 (F8), Rastrigin (F9), Ackley (F10), Griewank (F11), and Penalized 1 (F12) across dimensions $n \in \{10, 30, 50\}$, plus Six-Hump Camel (F16) at $n=2$ (28 instances total). Figure~\ref{fig:slices} shows 2D contours of four typical landscapes. Statistical comparisons use two-sided Mann--Whitney $U$ tests with Holm--Bonferroni correction at $\alpha=0.05$.
+Table~\ref{tab:benchmarks} presents the complete benchmark suite, including explicit mathematical definitions, search bounds, landscape modalities, and theoretical global minima. Functions F1 through F12 are evaluated across dimensions $n \in \{10, 30, 50\}$, while F16 is fixed at $n=2$ (28 instances total). Figure~\ref{fig:slices} illustrates two-dimensional contours of four representative benchmark landscapes.
+
+\begin{table}[!htb]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Mathematical benchmark suite. All functions are minimized. Optimum column highlighted.}
+\label{tab:benchmarks}
+\begin{tabular}{llp{7.2cm}ll>{\columncolor{paperblue}}r}
+\toprule
+ID & Function & Mathematical Formula & Domain & Landscape Type & $f^*$ \\
+\midrule
+F1  & Sphere & $f_1(\mathbf{x}) = \sum_{i=1}^n x_i^2$ & $[-5.12, 5.12]^n$ & Unimodal, Separable & 0.0 \\
+F3  & Schwefel 1.2 & $f_3(\mathbf{x}) = \sum_{i=1}^n \left( \sum_{j=1}^i x_j \right)^2$ & $[-100, 100]^n$ & Unimodal, Non-separable & 0.0 \\
+F5  & Rosenbrock & $f_5(\mathbf{x}) = \sum_{i=1}^{n-1} [100(x_{i+1} - x_i^2)^2 + (x_i - 1)^2]$ & $[-30, 30]^n$ & Parabolic Valley, Non-sep. & 0.0 \\
+F6  & Step & $f_6(\mathbf{x}) = \sum_{i=1}^n \lfloor x_i + 0.5 \rfloor^2$ & $[-100, 100]^n$ & Plateaus, Separable & 0.0 \\
+F8  & Schwefel 2.26 & $f_8(\mathbf{x}) = -\sum_{i=1}^n x_i \sin(\sqrt{|x_i|})$ & $[-500, 500]^n$ & Multimodal, Separable & $-418.98n$ \\
+F9  & Rastrigin & $f_9(\mathbf{x}) = \sum_{i=1}^n [x_i^2 - 10\cos(2\pi x_i) + 10]$ & $[-5.12, 5.12]^n$ & Highly Multimodal, Separable & 0.0 \\
+F10 & Ackley & $f_{10}(\mathbf{x}) = -20\exp\left(-0.2\sqrt{\frac{1}{n}\sum x_i^2}\right) - \exp\left(\frac{1}{n}\sum\cos(2\pi x_i)\right) + 20 + e$ & $[-32, 32]^n$ & Multimodal, Non-separable & 0.0 \\
+F11 & Griewank & $f_{11}(\mathbf{x}) = \frac{1}{4000}\sum x_i^2 - \prod \cos(x_i/\sqrt{i}) + 1$ & $[-600, 600]^n$ & Multimodal, Non-separable & 0.0 \\
+F12 & Penalized 1 & $f_{12}(\mathbf{x}) = \frac{\pi}{n}\{10\sin^2(\pi y_1) + \sum (y_i-1)^2[1+10\sin^2(\pi y_{i+1})] + (y_n-1)^2\} + \sum u(x_i)$ & $[-50, 50]^n$ & Multimodal, Non-separable & 0.0 \\
+F16 & Six-Hump Camel & $f_{16}(\mathbf{x}) = (4 - 2.1 x_1^2 + x_1^4/3)x_1^2 + x_1 x_2 + (-4 + 4 x_2^2)x_2^2$ & $[-5, 5]^2$ & Multimodal, 6 local wells & $-1.0316$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{figure}[!htb]
 \centering
@@ -141,73 +158,117 @@ We test ten standard continuous functions: Sphere (F1), Schwefel 1.2 (F3), Rosen
 % ---------------------------------------------------------------------------
 \section{Part A: Parameter Sensitivity Findings}
 % ---------------------------------------------------------------------------
-Table~\ref{tab:ofat} summarizes the overall OFAT comparison across all 28 instances. 
+Table~\ref{tab:ofat} summarizes the overall OFAT comparison across all 28 instances against the baseline ($P=100, p_c=0.8, p_m=1/L$). Significance is evaluated via two-sided Mann--Whitney $U$ tests with Holm--Bonferroni step-down correction at $\alpha=0.05$.
 
-\input{tables/compact_ofat.tex}
+\begin{table}[!htb]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\caption{OFAT summary across all 28 instances. Ratio is median gap ratio (level/baseline); below 1 is better.}
+\label{tab:ofat}
+\begin{tabular}{llrrrr>{\columncolor{paperblue}}r}
+\toprule
+Factor & Level & Win/Tie/Loss & Sig.\ Wins & Sig.\ Losses & Median Ratio \\
+\midrule
+Population size & $P=50$ & 22 / 1 / 5 & 18 & 3 & 0.4291 \\
+ & $P=200$ & 3 / 0 / 25 & 1 & 23 & 2.5510 \\
+\midrule
+Crossover rate & $p_c=0.60$ & 1 / 1 / 26 & 0 & 13 & 1.1960 \\
+ & $p_c=0.95$ & 24 / 2 / 2 & 7 & 0 & 0.9225 \\
+\midrule
+Mutation rate & $p_m=0.1/L$ & 0 / 0 / 28 & 0 & 28 & 3.1150 \\
+ & $p_m=5/L$ & 1 / 0 / 27 & 0 & 25 & 2.2830 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-Three primary dynamics emerge from the parameter study:
+Three primary dynamics govern the sensitivity results:
 \begin{enumerate}
     \item \textbf{Generations Beat Crowd Size}: Under a fixed 10{,}000 evaluation cap, $P=50$ beat the baseline on 22 of 28 instances (median gap ratio 0.429), while $P=200$ lost on 25 instances (ratio 2.551). A smaller population buys 200 generations of refinement, whereas $P=200$ starves at only 50 generations.
-    \item \textbf{Mutation Sweet Spot}: Both deviations from $p_m = 1/L$ severely hurt search. Dropping to $0.1/L$ froze alleles and stalled progress (ratio 3.115). Raising mutation to $5/L$ caused chaotic bit flips, shredding good solutions (ratio 2.283).
+    \item \textbf{Mutation Sweet Spot}: Both deviations from $p_m = 1/L$ severely degrade performance. Lowering mutation to $0.1/L$ froze alleles, permanently stalling search (ratio 3.115). Raising mutation to $5/L$ caused chaotic bit flips, shredding good solutions (ratio 2.283).
     \item \textbf{Crossover is Secondary}: Bumping $p_c$ to $0.95$ offered mild gains on separable landscapes (ratio 0.923), while dropping to $0.60$ degraded performance (ratio 1.196).
 \end{enumerate}
 
-Figure~\ref{fig:effect} illustrates how these ratios behave across dimensions $n \in \{10, 30, 50\}$, and Figure~\ref{fig:baseline-grid} shows median baseline convergence profiles at $n=10$.
+Figure~\ref{fig:effect} shows the median gap ratio by dimension, and Figure~\ref{fig:baseline-grid} shows median baseline convergence profiles with interquartile range bands at $n=10$.
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.70\textwidth]{partA_effect_by_dimension.pdf}
-\caption{Median gap ratio (level / baseline) across dimensions. Values below 1 indicate improvement.}
+\includegraphics[width=0.88\textwidth]{partA_effect_by_dimension.pdf}
+\caption{Median gap ratio (level / baseline) across dimensions. Below 1 indicates improvement.}
 \label{fig:effect}
 \end{figure}
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.66\textwidth]{partA_baseline_grid_n10.pdf}
-\caption{Baseline convergence at $n=10$: median line with interquartile range over 30 runs.}
+\includegraphics[width=0.95\textwidth]{partA_baseline_grid_n10.pdf}
+\caption{Baseline convergence at $n=10$: median line with interquartile range (IQR) over 30 independent runs.}
 \label{fig:baseline-grid}
 \end{figure}
 
 % ---------------------------------------------------------------------------
-\section{Part B: Why Spatial Partitioning Failed}
+\clearpage
+\section{Part B: Spatial Domain Partitioning}
 % ---------------------------------------------------------------------------
-In Part~B, we tested seven domain partitioning methods (illustrated in Figure~\ref{fig:partition}). Table~\ref{tab:partb} and Figure~\ref{fig:winloss} show the results: \textbf{partitioning scored zero wins across all 28 instances}.
+In Part~B, we examined whether dividing the search domain into independent sub-regions improves optimization under fixed resources. Figure~\ref{fig:partition} illustrates the six partitioning geometries: single GA, 2 halves along $x_1$, 4 strips along $x_1$, $2\times 2$ quadrants on $(x_1, x_2)$, 37\% asymmetric cut, and 5\% boundary overlap. Each sub-region runs an independent GA with population $P/k$ and budget $10{,}000/k$.
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.66\textwidth]{partition_schematic.pdf}
-\caption{Domain partitioning layouts: single GA, 2 halves, 4 strips, $2\times 2$ quadrants, 37\% cut, and 5\% overlap.}
+\includegraphics[width=0.92\textwidth]{partition_schematic.pdf}
+\caption{Spatial domain partitioning layouts: single GA, 2 halves, 4 strips, $2\times 2$ quadrants, 37\% cut, and 5\% overlap.}
 \label{fig:partition}
 \end{figure}
 
-\input{tables/compact_partb.tex}
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=0.64\textwidth]{partB_win_loss_summary.pdf}
-\caption{Win/tie/loss counts for all seven partitioned methods against the single GA across 28 instances.}
-\label{fig:winloss}
-\end{figure}
-
-Why did spatial partitioning fail completely?
-\begin{itemize}
-    \item \textbf{Budget Dilution}: Splitting population and evaluations by $k$ leaves regions with only 25 to 50 individuals. Small populations lose genetic diversity in 15--20 generations.
-    \item \textbf{Curse of Dimensionality}: Partitioning $x_1$ cuts volume along one axis, but leaves the other 9 to 49 dimensions completely untouched. The regional population of 25 is overwhelmed by the remaining dimensions and drifts randomly.
-    \item \textbf{Boundary Cut Traps}: Centered functions have their optimum at 0. A midpoint cut places the optimum right on the razor edge of the bounding box.
-\end{itemize}
-
-% ---------------------------------------------------------------------------
-\section{Theoretical Mapping to Whitley (1994)}
-% ---------------------------------------------------------------------------
-Table~\ref{tab:whitley} maps our algorithm to Darrell Whitley's canonical GA framework. 
+Table~\ref{tab:partb} and Figure~\ref{fig:winloss} show the results: \textbf{partitioning scored zero wins across all 28 instances}. Every method lost significantly on 20 to 26 benchmark instances.
 
 \begin{table}[!htb]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{6pt}
+\caption{Part B win/tie/loss against the single GA over 28 instances (Holm-adjusted $p<0.05$). Ratio column highlighted.}
+\label{tab:partb}
+\begin{tabular}{lrrrr>{\columncolor{paperblue}}r}
+\toprule
+Method & Wins & Ties & Losses & Median Gap Ratio \\
+\midrule
+$k=2$ (a: equal bits) & 0 & 8 & 20 & 1.378 \\
+$k=4$ (a: equal bits) & 0 & 4 & 24 & 2.340 \\
+$2\times 2$ (a: quadrants) & 0 & 6 & 22 & 1.985 \\
+$k=2$ (b: equal resolution) & 0 & 8 & 20 & 1.327 \\
+$k=4$ (b: equal resolution) & 0 & 2 & 26 & 2.242 \\
+$k=2$ (c: 37\% cut) & 0 & 4 & 24 & 1.461 \\
+$k=2$ (d: 5\% overlap) & 0 & 8 & 20 & 1.384 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.88\textwidth]{partB_win_loss_summary.pdf}
+\caption{Win/tie/loss counts for all seven partitioned methods against the single GA across 28 instances.}
+\label{fig:winloss}
+\end{figure}
+
+\subsection{Why Did Domain Partitioning Fail?}
+Three distinct mechanisms explain this failure:
+\begin{itemize}
+    \item \textbf{Budget Dilution}: Splitting population and evaluations by $k$ leaves regions with only 25 to 50 individuals. Small populations lose genetic diversity in 15--20 generations.
+    \item \textbf{Curse of Dimensionality}: Partitioning $x_1$ cuts volume along one axis, but leaves the other 9 to 49 dimensions completely untouched. The regional population of 25 is overwhelmed by the remaining dimensions and drifts randomly.
+    \item \textbf{Boundary Cut Traps}: Centered functions have their optimum at 0. A midpoint cut places the optimum right on the razor edge of the bounding box. Moving the cut to 37\% ($k=2$ c) moved the optimum inside the right region, but the shrunken population ($P=37$) in the smaller box suffered even worse drift.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\clearpage
+\section{Theoretical Mapping to Whitley (1994) \& Schema Theory}
+% ---------------------------------------------------------------------------
+Table~\ref{tab:whitley} maps our algorithm components directly to Darrell Whitley's canonical GA framework. 
+
+\begin{table}[!htb]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
 \caption{Mapping implementation decisions to Whitley's canonical GA.}
 \label{tab:whitley}
-\begin{tabularx}{\textwidth}{@{}p{2.6cm}p{1.4cm}>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}p{2.6cm}>{\columncolor{paperblue}}p{1.4cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
 Component & Section & Implementation in This Work \\
 \midrule
@@ -222,16 +283,16 @@ Spatial Models & \S 11 & Isolated domain regions without migration (evaluated in
 \end{tabularx}
 \end{table}
 
-Holland's classical Schema Theorem bounds schema propagation:
+Holland's Schema Theorem bounds expected schema propagation:
 \[
 m(H,t+1)\;\ge\;m(H,t)\,\frac{f(H)}{\bar f}
 \left[1-p_c\frac{\delta(H)}{L-1}\right](1-p_m)^{o(H)} .
 \]
-Figure~\ref{fig:schema} illustrates the defining length $\delta(H)$, order $o(H)$, and operator disruption bounds.
+Figure~\ref{fig:schema} illustrates the defining length $\delta(H)$, order $o(H)$, and operator disruption bounds under 1-point crossover and bit-flip mutation.
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.76\textwidth]{schema_disruption.pdf}
+\includegraphics[width=0.88\textwidth]{schema_disruption.pdf}
 \caption{Schema properties: defining length $\delta(H)$, order $o(H)$, and operator disruption bounds under 1-point crossover and bit-flip mutation.}
 \label{fig:schema}
 \end{figure}
@@ -239,7 +300,7 @@ Figure~\ref{fig:schema} illustrates the defining length $\delta(H)$, order $o(H)
 The theorem explains our mutation results: at $p_m = 5/L$, a moderate schema of order 32 survives with probability $(1 - 5/160)^{32} \approx 0.36$, meaning roughly two-thirds of promising building blocks are destroyed per generation. However, the theorem fails to explain the budget trade-off between population size and generation count ($P=50$ vs $200$), parameter interactions, or the impact of continuous landscape geometry.
 
 % ---------------------------------------------------------------------------
-\enlargethispage{2\baselineskip}
+\enlargethispage{3\baselineskip}
 \section{Conclusion}
 % ---------------------------------------------------------------------------
 Under fixed evaluation budgets, algorithmic hyperparameters matter far more than naive domain tricks. Smaller populations ($P=50$) afford more sequential generations to descend basins, outperforming larger populations on 22 of 28 benchmarks. Mutation has a strict sweet spot at $1/L$. Spatial domain partitioning failed across the board because it starves regional populations without reducing the curse of dimensionality on unpartitioned variables.

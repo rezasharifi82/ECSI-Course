@@ -15,7 +15,8 @@ import numpy as np
 
 
 def generate_ga_flowchart(figures_dir: Path) -> None:
-    fig, ax = plt.subplots(figsize=(8.0, 10.5))
+    plt.rcParams["mathtext.fontset"] = "cm"
+    fig, ax = plt.subplots(figsize=(8.8, 11.2))
     ax.axis("off")
     ax.set_xlim(0, 10)
     ax.set_ylim(0, 14)
@@ -25,19 +26,28 @@ def generate_ga_flowchart(figures_dir: Path) -> None:
     op_style = dict(boxstyle="round,pad=0.4", facecolor="#e2f0d9", edgecolor="#70ad47", linewidth=1.5)
     term_style = dict(boxstyle="round,pad=0.5", facecolor="#f8cecc", edgecolor="#b85450", linewidth=1.5)
 
-    # Nodes
-    ax.text(5, 13.2, "Start\nParameters: $P, p_c, p_m, b=16$, Budget=10,000", ha="center", va="center", bbox=box_style, fontsize=9.5, fontweight="bold")
-    ax.text(5, 11.8, "Initialize Population\nSample $P \\times (n \\cdot b)$ bits uniformly from {0, 1}", ha="center", va="center", bbox=op_style, fontsize=9)
-    ax.text(5, 10.4, "Decode & Evaluate Initialization\n$x = lo + (hi - lo) \\cdot u / (2^b-1)$\n$P$ evaluations used (Counter = $P$)", ha="center", va="center", bbox=op_style, fontsize=9)
-    ax.text(5, 9.0, "Identify Best Individual\nStore Elite x* and f*(x*)", ha="center", va="center", bbox=box_style, fontsize=9)
+    # Nodes with LaTeX math font formulas
+    ax.text(5, 13.2, "START\n" + r"$\mathrm{Parameters:}\; P \in \{50, 100, 200\},\; p_c \in [0.6, 0.95],\; p_m = 1/L,\; b=16,\; B=10{,}000$",
+            ha="center", va="center", bbox=box_style, fontsize=9.5, fontweight="bold")
+    ax.text(5, 11.8, "INITIALIZE POPULATION\n" + r"$\mathrm{Sample}\; \mathbf{X}^{(0)} \in \{0, 1\}^{P \times (n \cdot b)}\; \mathrm{uniformly}$",
+            ha="center", va="center", bbox=op_style, fontsize=9)
+    ax.text(5, 10.4, "DECODE & EVALUATE INITIALIZATION\n" + r"$x_j = \mathrm{lo}_j + (\mathrm{hi}_j - \mathrm{lo}_j) \cdot \frac{u_j}{2^b-1}, \quad \mathbf{x}_i \in \mathbb{R}^n$" + "\n" + r"$P\; \mathrm{evaluations\; used}\; (\mathrm{Counter} = P)$",
+            ha="center", va="center", bbox=op_style, fontsize=9)
+    ax.text(5, 9.0, "IDENTIFY CURRENT BEST (ELITE)\n" + r"$\mathbf{x}^* = \arg\min_{i} f(\mathbf{x}_i), \quad f^* = \min_{i} f(\mathbf{x}_i)$",
+            ha="center", va="center", bbox=box_style, fontsize=9)
     
     # Offspring loop
-    ax.text(5, 7.6, "Selection & Variation\n- Tournament Selection ($k=2$ with replacement)\n- 1-Point Crossover (probability $p_c$)\n- Bit-Flip Mutation (probability $p_m = 1/L$)", ha="center", va="center", bbox=op_style, fontsize=9)
-    ax.text(5, 6.0, "Evaluate $P - 1$ Offspring\nElite is preserved NOT re-evaluated\nCounter += $P - 1$", ha="center", va="center", bbox=op_style, fontsize=9)
-    ax.text(5, 4.6, "Update Population & Best Solution\nNew Pop = {Elite} + $(P-1)$ Offspring\nUpdate x*_best, f*_best", ha="center", va="center", bbox=op_style, fontsize=9)
+    ax.text(5, 7.6, "SELECTION & VARIATION\n" + r"$\bullet\; \mathrm{Tournament\; Selection:}\; k=2\; (\mathrm{with\; replacement})$" + "\n" + r"$\bullet\; \mathrm{1-Point\; Crossover:}\; p_c \in [0.6, 0.95]$" + "\n" + r"$\bullet\; \mathrm{Bit-Flip\; Mutation:}\; p_m = 1/L \rightarrow \mathbb{E}[\mathrm{flips}] = 1.0$",
+            ha="center", va="center", bbox=op_style, fontsize=9)
+    ax.text(5, 6.0, r"$\mathrm{EVALUATE}\; P - 1\; \mathrm{OFFSPRING}$" + "\n" + r"$\mathbf{x}_{\mathrm{elite}}\; \mathrm{is\; preserved\; (NOT\; re-evaluated)}$" + "\n" + r"$\mathrm{Counter} \leftarrow \mathrm{Counter} + (P - 1)$",
+            ha="center", va="center", bbox=op_style, fontsize=9)
+    ax.text(5, 4.6, "GENERATIONAL UPDATE & ELITISM\n" + r"$\mathcal{P}^{(t+1)} = \{\mathbf{x}^*\} \cup \{\mathbf{o}_1, \dots, \mathbf{o}_{P-1}\}$" + "\n" + r"$\mathrm{Update}\; \mathbf{x}^*_{\mathrm{best}} \leftarrow \arg\min f(\mathbf{x}), \quad f^*_{\mathrm{best}} \leftarrow \min f(\mathbf{x})$",
+            ha="center", va="center", bbox=op_style, fontsize=9)
     
-    ax.text(5, 3.0, "Budget Reached?\nCounter $\\geq 10,000$", ha="center", va="center", bbox=decision_style, fontsize=9, fontweight="bold")
-    ax.text(5, 1.2, "Terminate & Output Results\nFinal Best x*, f*, and Convergence Curve", ha="center", va="center", bbox=term_style, fontsize=9.5, fontweight="bold")
+    ax.text(5, 3.0, "BUDGET CONDITION MET?\n" + r"$\mathrm{Counter} \geq B = 10{,}000$",
+            ha="center", va="center", bbox=decision_style, fontsize=9.5, fontweight="bold")
+    ax.text(5, 1.2, "TERMINATE & EXPORT RESULTS\n" + r"$\mathrm{Final}\; \mathbf{x}^*, f^*(\mathbf{x}^*), \mathbf{c}_{1:100}\; (\mathrm{Convergence\; Curve})$",
+            ha="center", va="center", bbox=term_style, fontsize=9.5, fontweight="bold")
 
     # Arrows
     arrow_props = dict(arrowstyle="->", lw=1.5, color="#2b5c8f")
