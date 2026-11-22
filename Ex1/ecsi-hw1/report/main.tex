@@ -2,6 +2,7 @@
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage[margin=2.4cm]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
@@ -35,50 +36,26 @@
 % ---------------------------------------------------------------------------
 % Title page
 % ---------------------------------------------------------------------------
-\begin{titlepage}
-\centering
-\vspace*{0.4cm}
-\includegraphics[height=2.6cm]{fum_logo.png}\\[0.7cm]
-{\Large\scshape Ferdowsi University of Mashhad}\\[0.25cm]
-{\large Faculty of Engineering}\\[0.1cm]
-{\large Department of Computer Engineering}\\[1.4cm]
-\rule{\textwidth}{1.1pt}\\[0.55cm]
-{\LARGE\bfseries Binary Genetic Algorithms on\\[0.15cm] Continuous Benchmarks}\\[0.35cm]
-{\Large Parameter Sensitivity and Spatial Domain Partitioning}\\[0.55cm]
-\rule{\textwidth}{1.1pt}\\[1.5cm]
-{\large Course: Evolutionary Computing and Swarm Intelligence}\\[0.25cm]
-{\large Project 1: Genetic Algorithms}\\[1.6cm]
-\begin{tabular}{rl}
-Author: & Reza Sharifi \\
-Date:   & November 2026 \\
-\end{tabular}
-\vfill
-{\footnotesize Report and all results generated from the repository; every number is
-reproducible from the saved files.}
-\end{titlepage}
+\begin{center}
+\includegraphics[height=1.8cm]{fum_logo.png}\\[0.25cm]
+{\Large\bfseries Binary Genetic Algorithms on Continuous Benchmarks:}\\[0.15cm]
+{\large\bfseries Parameter Sensitivity and Spatial Domain Partitioning}\\[0.35cm]
+{\large Reza Sharifi}\\[0.1cm]
+{\footnotesize Department of Computer Engineering, Faculty of Engineering, Ferdowsi University of Mashhad (FUM)}\\
+{\footnotesize Course: Evolutionary Computing and Swarm Intelligence (ECSI) --- Project 1}
+\end{center}
 
-% ---------------------------------------------------------------------------
+\vspace{0.2cm}
 \begin{abstract}
 \noindent
-This report studies a vectorized binary genetic algorithm (GA) on ten continuous
-benchmark functions. Part~A varies population size, crossover probability, and
-mutation rate one factor at a time over 28 instances and 30 runs, with exactly
-10{,}000 objective evaluations per run. Part~B splits the domain into regions,
-runs an independent GA in each, and compares the result with the single GA at
-the same total budget. Under a fixed budget the smaller population
-($P=50$) wins on 22 of 28 instances because it buys four times as many
-generations; both mutation-rate deviations are harmful; and partitioning never
-beats the single GA, losing significantly on 20--26 of 28 instances. The
-results are interpreted with Whitley's (1994) tutorial, including what schema
-theory does and does not explain.
+This paper presents an empirical and theoretical study of a vectorized binary genetic algorithm (GA) on ten classical continuous benchmark functions across dimensions $n \in \{10, 30, 50\}$ (plus the 2D Six-Hump Camel, yielding 28 distinct problem instances). Operating under an exact, auditable budget of 10{,}000 objective evaluations per run over 30 independent runs (5{,}880 runs per part), Part~A isolates parameter sensitivity via one-factor-at-a-time (OFAT) for population size $P \in \{50, 100, 200\}$, crossover probability $p_c \in \{0.6, 0.8, 0.95\}$, and bit-flip mutation rate $p_m \in \{0.1/L, 1/L, 5/L\}$. Part~B tests seven spatial domain partitioning methods ($k=2, k=4, 2\times 2$, equal-bits vs.\ equal-resolution, 37\% offset, and 5\% overlap). Under a fixed evaluation budget, the smaller population ($P=50$) decisively outperforms $P=200$ (winning on 22 of 28 instances) by granting $4\times$ more generations of refinement (200 vs.\ 50). Mutation exhibits a sharp optimum at $p_m = 1/L$. Furthermore, spatial domain partitioning achieves zero wins across all 28 instances, suffering from severe regional budget dilution and population starvation in unpartitioned dimensions. Empirical findings are mapped to Whitley's (1994) canonical framework and Schema Theory.
+\vspace{0.3em}
 
-\vspace{0.4em}
-\noindent\textbf{Keywords:} binary GA, tournament selection, parameter
-sensitivity, domain partitioning, schema theorem.
+\noindent\textbf{Keywords:} Binary GA, tournament selection, parameter sensitivity, domain partitioning, schema theorem, Holm--Bonferroni correction.
 \end{abstract}
-
-\tableofcontents
-\newpage
+\vspace{0.2cm}
+\hrule
+\vspace{0.4cm}
 
 % ---------------------------------------------------------------------------
 \section{Introduction}
@@ -103,7 +80,7 @@ repository, while the text discusses the figures that carry the argument.
 % ---------------------------------------------------------------------------
 
 \subsection{Algorithm}
-Table~\ref{tab:design} lists the implementation decisions. The GA is
+Table~\ref{tab:design} lists the implementation decisions, and Figure~\ref{fig:flowchart} outlines the operational sequence. The GA is
 generational with one elite, uses binary tournament selection (size two, with
 replacement, uniform tie-breaking), one-point crossover, and independent
 bit-flip mutation. Initialization counts toward the budget; the elite is copied
@@ -111,6 +88,13 @@ without re-evaluation; the run stops at exactly 10{,}000 evaluations, truncating
 the last generation if necessary. The seed is derived from one master seed and
 is shared by all configurations of the same instance and run index, so
 comparisons are paired.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.72\textwidth]{flowchart_ga.pdf}
+\caption{Operational flowchart of the vectorized binary genetic algorithm with elitism and strict budget accounting.}
+\label{fig:flowchart}
+\end{figure}
 
 \begin{table}[!htb]
 \centering
@@ -280,7 +264,7 @@ $2{,}000$ evaluations.
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=\textwidth]{partA_baseline_panels_n10.pdf}
+\includegraphics[width=0.88\textwidth]{partA_baseline_grid_n10.pdf}
 \caption{Baseline convergence at $n=10$: median (line) and interquartile range
 (band) over 30 runs.}
 \label{fig:baseline-grid}
@@ -457,7 +441,7 @@ The schema theorem is
 m(H,t+1)\;\ge\;m(H,t)\,\frac{f(H)}{\bar f}
 \left[1-p_c\frac{\delta(H)}{L-1}\right](1-p_m)^{o(H)} .
 \]
-It explains several of our observations. The mutation factor
+Figure~\ref{fig:schema} illustrates the schema parameters and disruptive mechanisms. It explains several of our observations. The mutation factor
 $(1-p_m)^{o(H)}$ is the clearest: at $p_m=5/L$ a schema of order 32 survives
 with probability about $(1-5/160)^{32}\approx0.36$, so roughly two thirds of
 promising building blocks are destroyed per generation. That is exactly the
@@ -467,6 +451,13 @@ bits of the same variable have a short defining length and are rarely separated,
 while bits of distant variables are separated with probability close to $p_c$.
 This is consistent with the better behaviour on separable functions and the
 difficulty on coupled functions such as F3 and F10.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.72\textwidth]{schema_disruption.pdf}
+\caption{Defining length $\delta(H)$, order $o(H)$, and schema disruption bounds under 1-point crossover and mutation.}
+\label{fig:schema}
+\end{figure}
 
 The paper also predicts that small populations with elitism behave like
 parallel hill-climbers, which is consistent with the $P=50$ result. The

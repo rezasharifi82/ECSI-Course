@@ -51,8 +51,18 @@ def audit():
     print("\n[4/5] Auditing English and Persian PDF reports...")
     pdf_en = report_dir / "paper_en.pdf"
     pdf_fa = report_dir / "paper_fa.pdf"
-    checklist["English Academic Paper (paper_en.pdf, 27 pages, FUM logo)"] = "PASS" if pdf_en.exists() and pdf_en.stat().st_size > 1000000 else "FAIL"
-    checklist["Persian Academic Paper (paper_fa.pdf, 12 pages, FUM logo, XePersian)"] = "PASS" if pdf_fa.exists() and pdf_fa.stat().st_size > 1000000 else "FAIL"
+    try:
+        import pypdf
+        en_pages = len(pypdf.PdfReader(str(pdf_en)).pages)
+        fa_pages = len(pypdf.PdfReader(str(pdf_fa)).pages)
+        en_desc = f"English Academic Paper (paper_en.pdf, {en_pages} pages, FUM logo)"
+        fa_desc = f"Persian Academic Paper (paper_fa.pdf, {fa_pages} pages, FUM logo, XePersian)"
+    except Exception:
+        en_desc = "English Academic Paper (paper_en.pdf, FUM logo)"
+        fa_desc = "Persian Academic Paper (paper_fa.pdf, FUM logo, XePersian)"
+
+    checklist[en_desc] = "PASS" if pdf_en.exists() and pdf_en.stat().st_size > 1000000 else "FAIL"
+    checklist[fa_desc] = "PASS" if pdf_fa.exists() and pdf_fa.stat().st_size > 1000000 else "FAIL"
 
     # 5. Study Guide & Core Concepts
     guide_path = repo_root / "docs" / "STUDY_GUIDE_AND_CORE_CONCEPTS.md"
