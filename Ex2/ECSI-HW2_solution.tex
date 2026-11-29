@@ -7,32 +7,28 @@
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{graphicx}
-\usepackage{tabularx}
 \usepackage{colortbl}
-\usepackage{microtype}
 \usepackage{hyperref}
 \usepackage{caption}
-\usepackage{subcaption}
 \usepackage{fancyhdr}
 \usepackage{xcolor}
 
 \definecolor{paperblue}{RGB}{232, 240, 254}
-\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
-\setlength{\intextsep}{10pt plus 2pt minus 2pt}
-\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
 
-\hypersetup{colorlinks=true,linkcolor=blue!60!black,citecolor=red!60!black,urlcolor=blue!60!black}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
 \graphicspath{{./}{../figures/}{figures/}}
 
 \pagestyle{fancy}
 \fancyhf{}
-\lhead{\footnotesize ECSI --- Homework 2}
+\lhead{\footnotesize ECSI - Homework 2}
 \rhead{\footnotesize Mohammadreza Sharifi}
 \cfoot{\thepage}
 \setlength{\headheight}{14pt}
 
 \captionsetup{font=small,labelfont=bf}
-\setlength{\parskip}{0.3em}
+\setlength{\parskip}{0.35em}
 \setlength{\parindent}{0pt}
 
 \newcommand{\HA}{H_A}
@@ -47,7 +43,7 @@
 % ---------------------------------------------------------------------------
 \begin{titlepage}
 \centering
-\vspace*{1.2cm}
+\vspace*{1.5cm}
 {\Large\scshape Ferdowsi University of Mashhad}\\[0.3cm]
 {\large Faculty of Engineering}\\[0.2cm]
 {\large Department of Computer Engineering}\\[1.5cm]
@@ -62,117 +58,60 @@
 {\large Evolutionary Computing and Swarm Intelligence (ECSI)}\\[0.3cm]
 \rule{0.88\textwidth}{1.3pt}\\[1.5cm]
 
-{\Large\textbf{Mohammadreza Sharifi}}\\[0.3cm]
-{\normalsize Instructor: Dr.\ Rohani}\\[0.1cm]
-{\normalsize Due Date: 9 Azar}\\[0.3cm]
-{\normalsize November 2026}
-\vspace*{1.2cm}
+{\Large\textbf{Mohammadreza Sharifi}}
+\vspace*{1.5cm}
 \end{titlepage}
 \newpage
 
 % ---------------------------------------------------------------------------
-\section{Background}
-% ---------------------------------------------------------------------------
-A binary genetic algorithm encodes a candidate solution as a bit string of length $L$. Holland's \emph{schemata} are templates over $\{0,1,*\}$, where $*$ matches either bit; a chromosome is an \emph{instance} of a schema if it agrees with it at every fixed position. Two quantities describe a schema: its \emph{order} $o(H)$ (number of fixed positions) and its \emph{defining length} $\delta(H) = j_{\max} - j_{\min}$ (distance between the first and last fixed positions).
-
-Holland's schema theorem gives a lower bound on the expected number of instances of $H$ in the next generation:
-\begin{equation}
-m(H,t+1) \;\ge\; m(H,t)\,\frac{f(H)}{\bar f}\left[1 - p_c\,\frac{\delta(H)}{L-1}\right](1 - p_m)^{o(H)}.
-\label{eq:exact}
-\end{equation}
-The course-slide approximation linearizes mutation and drops the second-order crossover-mutation term:
-\begin{equation}
-m(H,t+1) \;\ge\; m(H,t)\,\frac{f(H)}{\bar f}\left[1 - p_c\,\frac{\delta(H)}{L-1} - p_m\,o(H)\right].
-\label{eq:approx}
-\end{equation}
-It is a lower bound because a cut inside the defining span need not destroy $H$ (the mate may supply the missing alleles), and destroyed instances can be re-created from scratch. Table~\ref{tab:notation} collects the notation.
-
-\begin{table}[!htb]
-\centering
-\small
-\setlength{\tabcolsep}{4pt}
-\caption{Notation used in this homework.}
-\label{tab:notation}
-\begin{tabularx}{\textwidth}{@{}>{\columncolor{paperblue}}p{2.2cm}>{\raggedright\arraybackslash}X@{}}
-\toprule
-Symbol & Meaning \\
-\midrule
-$L$ & Chromosome length ($L = 8$ everywhere). \\
-$o(H)$ & Order of schema $H$: number of fixed positions. \\
-$\delta(H)$ & Defining length: distance between first and last fixed positions. \\
-$f(H)$ & True average fitness over \emph{all} strings matching $H$. \\
-$f_e(H)$ & Observed average fitness of the instances of $H$ present in the population. \\
-$\bar f$ & Average fitness of the whole current population. \\
-$m(H,t)$ & Number of instances of $H$ in the population at generation $t$. \\
-$p_c,\ p_m$ & Crossover and bit-flip mutation probabilities. \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-% ---------------------------------------------------------------------------
-\section{Part A: Schema Basics [55 points]}
+\section{Part A: Schema Basics}
 % ---------------------------------------------------------------------------
 
 \subsection{A.1 Counting schemata ($L = 8$)}
-\textbf{(a) Schemata over all positions.} Each of the 8 positions takes 3 symbols ($0$, $1$, $*$) independently, so
+\textbf{(a) Total number of schemata:} Each of the 8 positions can take 3 values ($0$, $1$, or $*$), so
 \[
-\#\text{schemata} = 3^8 = \boxed{6561}.
+3^8 = \boxed{6561}.
 \]
-This exponential in $L$ is the basis of implicit parallelism.
 
-\textbf{(b) Schemata represented by one chromosome.} A fixed 8-bit string matches a schema iff each position is either $*$ or the string's own bit: 2 choices per position,
+\textbf{(b) Schemata represented by one chromosome:} For a fixed 8-bit string, each position in a matching schema must be either $*$ or the same bit as the string (2 choices per position), so
 \[
-\#\text{schemata per chromosome} = 2^8 = \boxed{256}.
+2^8 = \boxed{256}.
 \]
-This includes the fully specified schema (the string itself) and the all-wildcard schema $*******$. Note the asymmetry: $3^8$ counts every pattern in the search space, while $2^8$ counts only patterns containing one particular string.
 
 \subsection{A.2 Order and defining length of \texorpdfstring{$\HA$}{HA} and \texorpdfstring{$\HB$}{HB}}
-Tables~\ref{tab:posHA} and~\ref{tab:posHB} give the position maps; fixed positions are highlighted.
+Table~\ref{tab:pos} shows the positions of $\HA$ and $\HB$.
 
 \begin{table}[!htb]
 \centering
-\caption{Position map of $\HA = \texttt{1*0*1***}$.}
-\label{tab:posHA}
-\begin{tabular}{l >{\columncolor{paperblue}}c c >{\columncolor{paperblue}}c c >{\columncolor{paperblue}}c c c c}
+\caption{Positions of $\HA = \texttt{1*0*1***}$ and $\HB = \texttt{**0*1***}$.}
+\label{tab:pos}
+\begin{tabular}{l cccccccc}
 \toprule
 Position & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\
 \midrule
-$\HA$ symbol & \textbf{1} & $*$ & \textbf{0} & $*$ & \textbf{1} & $*$ & $*$ & $*$ \\
+$\HA$ & \textbf{1} & $*$ & \textbf{0} & $*$ & \textbf{1} & $*$ & $*$ & $*$ \\
+$\HB$ & $*$ & $*$ & \textbf{0} & $*$ & \textbf{1} & $*$ & $*$ & $*$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{table}[!htb]
-\centering
-\caption{Position map of $\HB = \texttt{**0*1***}$.}
-\label{tab:posHB}
-\begin{tabular}{l c c >{\columncolor{paperblue}}c c >{\columncolor{paperblue}}c c c c}
-\toprule
-Position & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\
-\midrule
-$\HB$ symbol & $*$ & $*$ & \textbf{0} & $*$ & \textbf{1} & $*$ & $*$ & $*$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-For $\HA = \texttt{1*0*1***}$ the fixed positions are $1,3,5$:
+For $\HA = \texttt{1*0*1***}$, the fixed positions are $1, 3, 5$:
 \[
 o(\HA) = 3, \qquad \delta(\HA) = 5 - 1 = \boxed{4}.
 \]
-For $\HB = \texttt{**0*1***}$ only positions $3,5$ are fixed:
+For $\HB = \texttt{**0*1***}$, the fixed positions are $3, 5$:
 \[
 o(\HB) = 2, \qquad \delta(\HB) = 5 - 3 = \boxed{2}.
 \]
-As a check, $\delta(H)$ counts the interior cut points between the outermost fixed positions, and $\delta(H) \le L - 1$, with equality iff $H$ is fixed at both ends.
 
 \subsection{A.3 Schema instances and observed average fitness}
-\textbf{(a) Identifying the instances.} $\HA$ requires position $1 = 1$, $3 = 0$, $5 = 1$; $\HB$ requires only $3 = 0$ and $5 = 1$. Table~\ref{tab:matching} checks all six individuals.
+\textbf{(a) Identifying the instances:} $\HA$ requires position $1 = 1$, $3 = 0$, and $5 = 1$. $\HB$ only requires $3 = 0$ and $5 = 1$. Table~\ref{tab:matching} checks all six individuals.
 
 \begin{table}[!htb]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\caption{Instance check of all six individuals against $\HA$ and $\HB$.}
+\caption{Checking the six individuals against $\HA$ and $\HB$.}
 \label{tab:matching}
 \begin{tabular}{ll ccc l l}
 \toprule
@@ -188,112 +127,67 @@ $x_6$ & \texttt{00001110} & 0 & 0 & 1 & \no{pos 1 = 0} & \yes{} \\
 \end{tabular}
 \end{table}
 
-Reading off the ``Yes'' entries:
+From the table:
 \[
-\text{Instances of }\HA: \{x_1, x_2\}\ (m(\HA,t) = 2), \qquad
-\text{instances of }\HB: \{x_1, x_2, x_3, x_6\}\ (m(\HB,t) = 4).
+\text{Instances of }\HA: \{x_1, x_2\} \;\;(m(\HA,t) = 2), \qquad
+\text{Instances of }\HB: \{x_1, x_2, x_3, x_6\} \;\;(m(\HB,t) = 4).
 \]
-Every instance of $\HA$ is an instance of $\HB$ ($\HA$ fixes a superset of $\HB$'s positions); the converse does not hold ($x_3$ and $x_6$ fail $\HA$ at position 1).
+Every instance of $\HA$ is also an instance of $\HB$, because $\HA$ has the same fixed bits as $\HB$ plus position 1.
 
-\textbf{(b) Observed average fitness.} Averaging the fitnesses of the instances present:
+\textbf{(b) Observed average fitness:}
 \[
 f_e(\HA) = \frac{12 + 14}{2} = \boxed{13}, \qquad
 f_e(\HB) = \frac{12 + 14 + 9 + 6}{4} = \frac{41}{4} = \boxed{10.25}.
 \]
 
-\textbf{(c) Population average and comparison.}
+\textbf{(c) Population average and comparison:}
 \[
 \bar f = \frac{12 + 14 + 9 + 15 + 10 + 6}{6} = \frac{66}{6} = \boxed{11}.
 \]
-Comparing: $f_e(\HA) = 13 > 11$, so $\HA$ is above average ($13/11 \approx 1.182$, about $+18.2\%$). And $f_e(\HB) = 10.25 < 11$, so $\HB$ is below average ($10.25/11 \approx 0.932$, about $-6.8\%$). The extra fixed position of $\HA$ at position 1 picks out the strictly fitter members, while $\HB$ also contains the two weakest individuals ($x_3, x_6$).
+Since $f_e(\HA) = 13 > 11$, $\HA$ is above average (about $18.2\%$ higher). Since $f_e(\HB) = 10.25 < 11$, $\HB$ is below average (about $6.8\%$ lower), because it also includes $x_3$ and $x_6$ which have lower fitness.
 
-\textbf{(d) Why $f_e(H)$ may differ from $f(H)$.} $f(H)$ averages over \emph{all} $2^{L-o(H)}$ matching strings ($2^{5}=32$ for $\HA$, $2^{6}=64$ for $\HB$), whereas $f_e(H)$ is a sample mean from the few instances present (2 of 32 and 4 of 64). The gap comes from sampling variation (unseen instances may be fitter or weaker), selection bias (GA populations concentrate on high-fitness strings, so $f_e$ typically overestimates $f$ for above-average schemata), and finite population size (the gap vanishes only if all instances are covered). This matters in Part B: the theorem uses $f(H)$, but in practice one plugs in the observable $f_e(H)$.
+\textbf{(d) Why $f_e(H)$ may differ from $f(H)$:}
+$f(H)$ is the true average fitness over all $2^{L-o(H)}$ strings matching $H$ (32 strings for $\HA$ and 64 for $\HB$). In contrast, $f_e(H)$ is just the average of the few instances present in the current population (2 for $\HA$ and 4 for $\HB$). Because the population is small and selection favors fitter individuals, the current sample may not represent all matching strings, so $f_e(H)$ can overestimate or underestimate $f(H)$.
 
 % ---------------------------------------------------------------------------
-\section{Part B: Applying the Schema Theorem [45 points]}
+\section{Part B: Applying the Schema Theorem}
 % ---------------------------------------------------------------------------
 
 \subsection{B.1 Effect of selection only}
-Given $m(H,t) = 4$, $f(H) = 12$, $\bar f = 10$:
+Given $m(H,t) = 4$, $f(H) = 12$, and $\bar f = 10$:
 \[
-m(H,t+1) = m(H,t)\,\frac{f(H)}{\bar f} = 4 \times \frac{12}{10} = 4 \times 1.2 = \boxed{4.8}.
+m(H,t+1) = m(H,t)\,\frac{f(H)}{\bar f} = 4 \times \frac{12}{10} = \boxed{4.8}.
 \]
-The schema's fitness is $20\%$ above the population average, so selection multiplies its expected representation by $1.2$. The expectation need not be an integer. The qualitative point is Holland's: selection alone is a growth operator for above-average schemata, and short, low-order, above-average schemata would grow exponentially under selection alone.
+Since $f(H)$ is $20\%$ above the population average, selection alone increases the expected number of instances by $20\%$.
 
 \subsection{B.2 Lower bound with crossover and mutation}
-Using the course-slide approximation \eqref{eq:approx}, with $L = 8$, $p_c = 0.35$, $p_m = 0.01$, $o(H) = 3$, $\delta(H) = 4$:
-
-\begin{enumerate}
-\item Selection factor: $4 \times 12/10 = 4.8$.
-\item Crossover term: $p_c\,\delta(H)/(L-1) = 0.35 \times 4/7 = 0.20$.
-\item Mutation term: $p_m\,o(H) = 0.01 \times 3 = 0.03$.
-\item Survival factor: $1 - 0.20 - 0.03 = 0.77$.
-\item Bound: $m(H,t+1) \ge 4.8 \times 0.77 = \boxed{3.696}$.
-\end{enumerate}
-
-For reference, the exact textbook form gives $4.8 \times (1 - 0.35\cdot4/7) \times 0.99^3 \approx 3.726$; the additive slide approximation is slightly more pessimistic because it drops the second-order term $0.20 \times 0.03 = 0.006$.
-
-Under selection alone the schema grew to $4.8$; after disruption, the bound $3.696$ lies below the current count $m(H,t) = 4$. Selection adds $+0.8$ expected instances while crossover and mutation remove $4.8 \times 0.23 = 1.104$, a net change of $-0.304$ at the bound. Growth is therefore not certified at the bound, though the true expectation may be higher.
+Using the schema theorem approximation:
+\[
+m(H,t+1) \ge m(H,t)\,\frac{f(H)}{\bar f}\left[1 - p_c\,\frac{\delta(H)}{L-1} - p_m\,o(H)\right].
+\]
+With $L = 8$, $p_c = 0.35$, $p_m = 0.01$, $o(H) = 3$, and $\delta(H) = 4$:
+\begin{itemize}
+\item Selection factor: $4 \times \frac{12}{10} = 4.8$
+\item Crossover disruption: $p_c\,\frac{\delta(H)}{L-1} = 0.35 \times \frac{4}{7} = 0.20$
+\item Mutation disruption: $p_m\,o(H) = 0.01 \times 3 = 0.03$
+\item Survival factor: $1 - 0.20 - 0.03 = 0.77$
+\item Lower bound: $m(H,t+1) \ge 4.8 \times 0.77 = \boxed{3.696}$
+\end{itemize}
+Even though selection raises the expected count from $4$ to $4.8$, crossover and mutation can disrupt it enough that the lower bound drops to $3.696$ (below $4$). Because this is only a lower bound, the actual expected count could still be higher.
 
 \subsection{B.3 Why order and defining length matter}
-\textbf{(a) Larger order $\Rightarrow$ more vulnerable to mutation.} Membership depends only on the $o(H)$ fixed positions; flipping a wildcard never destroys the schema. To survive mutation every fixed bit must stay untouched, each with probability $(1-p_m)$, so
+\textbf{(a) Larger order makes a schema more vulnerable to mutation:}
+Mutation only destroys a schema if it flips one of its $o(H)$ fixed bits (flipping a $*$ does not affect it). Each fixed bit survives with probability $1 - p_m$, so the probability that all fixed bits survive is
 \[
-P_{\text{survival}} = (1-p_m)^{o(H)} \approx 1 - p_m\,o(H),
+(1 - p_m)^{o(H)} \approx 1 - p_m\,o(H).
 \]
-and the expected number of fixed bits destroyed is $o(H)\,p_m$. Each extra fixed position is one more lethal target. Table~\ref{tab:mutation} shows this for $p_m = 0.01$.
+When $o(H)$ is larger, there are more fixed bits that can be flipped, so the survival probability decreases.
 
-\begin{table}[!htb]
-\centering
-\small
-\caption{Schema survival probability under bit-flip mutation with $p_m = 0.01$.}
-\label{tab:mutation}
-\begin{tabular}{l cccccccc}
-\toprule
-$o(H)$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\
-\midrule
-Exact $(1-p_m)^{o(H)}$ & 0.9900 & 0.9801 & 0.9703 & 0.9606 & 0.9510 & 0.9415 & 0.9321 & 0.9227 \\
-Approx.\ $1 - p_m\,o(H)$ & 0.99 & 0.98 & 0.97 & 0.96 & 0.95 & 0.94 & 0.93 & 0.92 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\textbf{(b) Larger defining length $\Rightarrow$ more vulnerable to crossover.} Single-point crossover picks one of $L-1 = 7$ cut points and applies it with probability $p_c$. The schema is at risk only when the cut falls strictly inside its defining span: exactly $\delta(H)$ cut points lie there. Hence
+\textbf{(b) Larger defining length makes a schema more vulnerable to crossover:}
+Single-point crossover picks one of the $L - 1 = 7$ cut points with probability $p_c$. A schema can be broken if the cut falls between its first and last fixed positions, and there are $\delta(H)$ such cut points. The disruption probability is therefore
 \[
-P(\text{destruction}) \approx p_c\,\frac{\delta(H)}{L-1}.
+p_c\,\frac{\delta(H)}{L-1}.
 \]
-For the Part B schema, $4$ of the $7$ cut points ($4/7 \approx 57\%$) are interior. A longer defining length spreads the fixed bits across more of the chromosome, so more cuts split them; $\delta(H) = L-1$ makes every cut dangerous, while $\delta(H) = 0$ (adjacent fixed bits) makes splitting impossible --- the short-defining-length building-block property. A cut inside the span is not always fatal (the mate may supply the alleles), which is why the theorem is only a lower bound.
-
-% ---------------------------------------------------------------------------
-\section{Summary of Results}
-% ---------------------------------------------------------------------------
-Table~\ref{tab:summary} collects every final answer.
-
-\begingroup
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{0.98}
-\begin{center}
-\begin{minipage}{\textwidth}
-\captionof{table}{Complete answer summary.}
-\label{tab:summary}
-\begin{tabularx}{\textwidth}{@{}>{\columncolor{paperblue}}p{1.6cm}>{\raggedright\arraybackslash}X@{}}
-\toprule
-Item & Result \\
-\midrule
-A.1(a) & $3^8 = 6561$ schemata over all positions. \\
-A.1(b) & $2^8 = 256$ schemata represented by one chromosome. \\
-A.2 & $o(\HA) = 3$, $\delta(\HA) = 4$; \quad $o(\HB) = 2$, $\delta(\HB) = 2$. \\
-A.3(a) & $\HA$: $\{x_1, x_2\}$; \quad $\HB$: $\{x_1, x_2, x_3, x_6\}$. \\
-A.3(b) & $f_e(\HA) = 13$; \quad $f_e(\HB) = 10.25$. \\
-A.3(c) & $\bar f = 11$; $\HA$ above average ($+18.2\%$), $\HB$ below average ($-6.8\%$). \\
-A.3(d) & $f_e(H)$ is a small, selection-biased sample mean (2/32 and 4/64) over the true average $f(H)$ of all $2^{L-o(H)}$ matching strings. \\
-B.1 & $m(H,t+1) = 4 \times 12/10 = 4.8$; selection grows above-average schemata by $20\%$ per generation. \\
-B.2 & $m(H,t+1) \ge 4.8 \times (1 - 0.20 - 0.03) = 4.8 \times 0.77 = 3.696$ (exact form: $\approx 3.726$). \\
-B.3 & Mutation targets fixed bits: $(1-p_m)^{o(H)} \approx 1 - p_m\,o(H)$; crossover exposes $\delta(H)$ of $L-1$ cut points: $p_c\,\delta(H)/(L-1)$. \\
-\bottomrule
-\end{tabularx}
-\end{minipage}
-\end{center}
-\endgroup
+When $\delta(H)$ is larger, the fixed bits are spread further apart, so more cut points fall between them (for example, $4$ out of $7$ cuts in Part B).
 
 \end{document}
