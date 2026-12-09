@@ -1,0 +1,41 @@
+\begin{table}[H]
+\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Binary GA (16 bits/variable) vs.\ real-coded SBX GA. Medians over 30 paired runs at 10{,}000 evaluations; success in parentheses. Lower is better; the smaller median is bold. Verdict: Holm-adjusted Mann--Whitney $U$ (28 tests), $\alpha=0.05$.}
+\label{tab:main}
+\begin{tabular}{lrlrlc}
+\toprule
+Instance & \multicolumn{2}{c}{Binary} & \multicolumn{2}{c}{Real (SBX)} & Verdict \\
+ & Median & Success & Median & Success & \\
+\midrule
+F1 n=10 & \textbf{0.869} & 0/30 & 3.2 & 0/30 & binary wins \\
+F3 n=10 & 368 & 0/30 & \textbf{135} & 0/30 & real wins \\
+F5 n=10 & 209 & 0/30 & \textbf{98} & 0/30 & n.s. \\
+F6 n=10 & \textbf{1} & 8/30 & 4 & 0/30 & binary wins \\
+F8 n=10 & -4.04e+03 & 9/30 & \textbf{-4.18e+03} & 22/30 & real wins \\
+F9 n=10 & 6.59 & 0/30 & \textbf{5.63} & 0/30 & n.s. \\
+F10 n=10 & \textbf{0.995} & 0/30 & 1.36 & 0/30 & n.s. \\
+F11 n=10 & \textbf{0.626} & 0/30 & 0.84 & 0/30 & binary wins \\
+F12 n=10 & 0.666 & 0/30 & \textbf{0.0278} & 3/30 & real wins \\
+F1 n=30 & 652 & 0/30 & \textbf{103} & 0/30 & real wins \\
+F3 n=30 & \textbf{$1.83\times10^{4}$} & 0/30 & $1.86\times10^{4}$ & 0/30 & n.s. \\
+F5 n=30 & $1.49\times10^{5}$ & 0/30 & \textbf{8.56e+03} & 0/30 & real wins \\
+F6 n=30 & 650 & 0/30 & \textbf{111} & 0/30 & real wins \\
+F8 n=30 & $-1.07\times10^{4}$ & 0/30 & \textbf{$-1.22\times10^{4}$} & 3/30 & real wins \\
+F9 n=30 & 68.8 & 0/30 & \textbf{47.1} & 0/30 & real wins \\
+F10 n=30 & 6.67 & 0/30 & \textbf{3.87} & 0/30 & real wins \\
+F11 n=30 & 6.9 & 0/30 & \textbf{1.85} & 0/30 & real wins \\
+F12 n=30 & 56.9 & 0/30 & \textbf{6.72} & 0/30 & real wins \\
+F1 n=50 & 6.06e+03 & 0/30 & \textbf{632} & 0/30 & real wins \\
+F3 n=50 & \textbf{$4.81\times10^{4}$} & 0/30 & $5.39\times10^{4}$ & 0/30 & n.s. \\
+F5 n=50 & $4.15\times10^{6}$ & 0/30 & \textbf{$1.80\times10^{5}$} & 0/30 & real wins \\
+F6 n=50 & 4.99e+03 & 0/30 & \textbf{694} & 0/30 & real wins \\
+F8 n=50 & $-1.58\times10^{4}$ & 0/30 & \textbf{$-1.94\times10^{4}$} & 0/30 & real wins \\
+F9 n=50 & 165 & 0/30 & \textbf{111} & 0/30 & real wins \\
+F10 n=50 & 11.6 & 0/30 & \textbf{6.17} & 0/30 & real wins \\
+F11 n=50 & 48.6 & 0/30 & \textbf{6.79} & 0/30 & real wins \\
+F12 n=50 & $3.64\times10^{5}$ & 0/30 & \textbf{123} & 0/30 & real wins \\
+F16 n=2 & \textbf{-1.03} & 30/30 & -1.03 & 30/30 & binary wins \\
+\bottomrule
+\end{tabular}
+\end{table}

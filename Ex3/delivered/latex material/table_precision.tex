@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Binary precision: exact grid optimum (ceiling) vs.\ median reached over 30 runs. The ceiling is the best value any string of that length can represent.}
+\label{tab:precision}
+\begin{tabular}{lrrrrr}
+\toprule
+Instance & Bits & Grid optimum & Median & Best & Median $-$ ceiling \\
+\midrule
+F1 n=10 & 8 & 1.5379 & 12.611 & 3.9985 & 11.073 \\
+F1 n=10 & 16 & $2.328\times10^{-5}$ & 0.86938 & 0.070676 & 0.86936 \\
+F1 n=10 & 32 & $5.421\times10^{-15}$ & 0.25949 & 0.10954 & 0.25949 \\
+F16 n=2 & 8 & -1.0301 & -1.0301 & -1.0301 & 0 \\
+F16 n=2 & 16 & -1.0316 & -1.0316 & -1.0316 & $2.220\times10^{-16}$ \\
+F16 n=2 & 32 & -1.0316 & -1.0316 & -1.0316 & $1.897\times10^{-10}$ \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,194 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.0cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{float}
+
+\definecolor{paperblue}{RGB}{232, 240, 254}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,citecolor=red!60!black,urlcolor=blue!60!black}
+\graphicspath{{./}{../figures/}{figures/}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\footnotesize ECSI --- Homework 3}
+\rhead{\footnotesize Mohammadreza Sharifi}
+\cfoot{\thepage}
+\setlength{\headheight}{14pt}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% ---------------------------------------------------------------------------
+% Mega First Page
+% ---------------------------------------------------------------------------
+\begin{titlepage}
+\centering
+\vspace*{1.2cm}
+{\Large\scshape Ferdowsi University of Mashhad}\\[0.3cm]
+{\large Faculty of Engineering}\\[0.2cm]
+{\large Department of Computer Engineering}\\[1.5cm]
+
+\vfill
+\includegraphics[height=5.5cm]{fum_logo.png}\\[1.5cm]
+\vfill
+
+\rule{0.88\textwidth}{1.3pt}\\[0.5cm]
+{\Huge\bfseries Third Project}\\[0.4cm]
+{\large Evolutionary Computing and Swarm Intelligence (ECSI)}\\[0.3cm]
+\rule{0.88\textwidth}{1.3pt}\\[1.5cm]
+
+{\Large\textbf{Mohammadreza Sharifi}}\\[0.2cm]
+{\normalsize Student Number: 4051342253}\\[0.2cm]
+{\normalsize December 2026}
+\vspace*{1.2cm}
+\end{titlepage}
+\newpage
+
+% ---------------------------------------------------------------------------
+\section{Algorithm Design and Benchmark Suite}
+% ---------------------------------------------------------------------------
+I built two genetic algorithms with the same basic loop. Both use a population of 100, pick parents with a tournament of size 2 (Whitley, 1994), keep the best individual unchanged in the next generation, and stop after exactly 10{,}000 function evaluations. The only difference is how a solution is written down and how children are made, as Table~\ref{tab:design} shows.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{My design choices. The binary column is my HW1 baseline, used unchanged.}
+\label{tab:design}
+\begin{tabularx}{\textwidth}{@{}p{2.4cm}>{\columncolor{paperblue}}p{3.1cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Part & Binary GA (my HW1) & Real-coded GA \\
+\midrule
+How a solution is stored & 16 bits per variable ($L=16n$) & The real numbers themselves \\
+How bits become a value & A fixed even spread between the lower and upper bound & No conversion. The stored numbers are the values \\
+Parent choice & Tournament of size 2 & Tournament of size 2 \\
+Making children & Cut the bit string at one point and swap the tails ($p_c=0.8$) & SBX ($p_c=0.9$ per pair, 0.5 per variable, $\eta_c=5$) \\
+Random change & Flip bits randomly ($p_m=1/L$) & Polynomial mutation ($p_m=1/n$, $\eta_m=20$) \\
+Budget & \multicolumn{2}{l}{Exactly 10{,}000 evaluations, counting the first population. Paired seeds.} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The real-coded GA uses the two operators from Deb and Agrawal (1995). SBX makes two children from two parents. The children sit symmetrically around the midpoint of the parents. A random draw decides how wide or narrow the new pair is compared with the old pair. About half of the children move closer together, and half move farther apart. Most children stay near the parents, and only a few jump far away. The number $\eta_c$ controls this behaviour. A small $\eta_c$ allows big jumps. A large $\eta_c$ keeps children close to their parents. If a child falls outside the allowed range, I clip it back to the boundary. I also checked my own random generator for SBX. With 200{,}000 draws at $\eta_c=5$, exactly half of the draws contract the pair, the most common result is almost no change, and only 0.76\% of draws more than double the distance. That is the child behaviour the paper describes. Figure~\ref{fig:beta} shows this distribution.
+
+Polynomial mutation is the second operator. It comes from the NSGA-II paper (Deb et al., 2002). It changes one variable at a time, on average, and it usually makes a small change. Large changes are rare. This is similar in spirit to SBX: small steps most of the time, big steps only sometimes.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.50\textwidth]{beta_distribution.pdf}
+\caption{My sampler check for SBX at $\eta_c=5$, from 200{,}000 random draws. The dashed line marks no change (children equal to parents).}
+\label{fig:beta}
+\end{figure}
+
+I used the same benchmark suite as in HW1 (Table~\ref{tab:benchmarks}): nine functions at dimensions 10, 30, and 50, plus the six-hump camel function, which only exists in 2 dimensions. That gives 28 test problems. I call a run successful when the final value is within 0.01 of the best possible value, or within one percent of it when the best value is not zero.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\caption{My benchmark suite. Every function is minimized.}
+\label{tab:benchmarks}
+\begin{tabularx}{\textwidth}{@{}llp{3.0cm}X>{\columncolor{paperblue}}r@{}}
+\toprule
+ID & Function & Range of each variable & What kind of landscape & Best value \\
+\midrule
+F1 & Sphere & $-100$ to $100$ & One valley, variables do not interact & 0 \\
+F3 & Schwefel 1.2 & $-100$ to $100$ & One valley, variables interact & 0 \\
+F5 & Rosenbrock & $-30$ to $30$ & Curved narrow valley & 0 \\
+F6 & Step & $-100$ to $100$ & Flat steps & 0 \\
+F8 & Schwefel 2.26 & $-500$ to $500$ & Many hills, best point near the edge & $-418.98n$ \\
+F9 & Rastrigin & $-5.12$ to $5.12$ & Many hills, variables do not interact & 0 \\
+F10 & Ackley & $-32$ to $32$ & Many hills but one main basin & 0 \\
+F11 & Griewank & $-600$ to $600$ & Many small hills on a wide bowl & 0 \\
+F12 & Penalized 1 & $-50$ to $50$ & Many hills, extra penalty near the edges & 0 \\
+F16 & Six-Hump Camel & $-5$ to $5$ (2 dimensions only) & Six wells, two of them equally deep & $-1.0316$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\section{Main Comparison}
+% ---------------------------------------------------------------------------
+My result is a split, not a clean win for either side. After correcting for the 28 comparisons, the real-coded GA is significantly better on 19 problems, the binary GA is significantly better on 4, and 5 problems show no significant difference (Table~\ref{tab:main}).
+
+All four binary wins are small problems: F1, F6, and F11 at dimension 10, and the camel function F16. For example, on F1 at dimension 10 my binary median is 0.869 and my real median is 3.20. On F16 the binary median is very slightly closer to the true optimum, because its fine grid can land almost exactly on the best point. At dimensions 30 and 50 the picture changes. The real-coded GA wins 17 of the 18 problems. The only exception is F3, where neither GA is significantly better. On F3 the variables are chained together through running sums, so SBX has no simple structure to work with. Both algorithms stop far from the optimum there.
+
+The wins at large dimension are often big. On F12 at dimension 50, my binary median is about 364{,}000 and my real median is 123. On F5 at dimension 50 the medians are about 4.15 million and 180{,}000. On F1 at dimension 50 they are about 6{,}058 and 632. I do not think this gap comes from the fineness of the binary grid. At 16 bits the grid is already very fine, as Section~\ref{sec:precision} shows. The gap comes from the representation itself. At dimension 50 a binary chromosome has 800 bits. My binary operators must work through that whole string. SBX works directly on the 50 real values, and its children stay near good parents, so every generation can improve all variables together.
+
+The real-coded GA is also faster. At 3{,}000 evaluations its median best value is already smaller on 23 of the 28 problems. Figure~\ref{fig:conv} shows this clearly on F1, F8, and F10. On F9 at dimension 10 the two curves cross each other and finish without a significant difference. On F16 the binary GA moves ahead late in the run, because once it is inside the right well its grid lets it settle almost exactly at the bottom.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.64\textwidth]{convergence_grid.pdf}
+\caption{My median curves over 30 runs. The shaded band shows the middle half of the runs. Each title gives the verdict from Table~\ref{tab:main}.}
+\label{fig:conv}
+\end{figure}
+
+\input{table_main.tex}
+
+% ---------------------------------------------------------------------------
+\section{Ablations}
+% ---------------------------------------------------------------------------
+\textbf{How far should children jump? (the $\eta_c$ test).} In SBX, $\eta_c$ decides how far children are allowed to move away from their parents. A small value means big jumps. A large value means children stay close to their parents. I tested four values on three functions at dimension 10. Table~\ref{tab:eta} and Figure~\ref{fig:eta} have the full numbers, and the pattern is simple. On F9, my median improves at every step: 23.5 at $\eta_c=0$, then 8.84, 5.63, and 3.43 at $\eta_c=10$. On F10 the same happens: 4.51, 2.08, 1.36, and 1.24. Big jumps at $\eta_c=0$ waste evaluations, because good parents produce children that are too far away to be useful. On F11 there is one small exception. The best median there is at $\eta_c=5$, which gives 0.840, slightly better than 0.869 at $\eta_c=10$. So on F11, keeping children too close to their parents slows the search a little. In short, $\eta_c=5$ is a safe middle choice for my budget of 10{,}000 evaluations.
+
+\input{table_eta.tex}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\textwidth]{eta_ablation.pdf}
+\caption{My medians at dimension 10 for four values of $\eta_c$ (30 runs each). Lower is better.}
+\label{fig:eta}
+\end{figure}
+
+\textbf{What matters more: how solutions are written, or how parents are picked?} I tested this by crossing two choices on three functions at dimension 10. The first choice is the representation: bits on a string, or real numbers. The second choice is parent selection: my usual tournament, or completely random choice. Table~\ref{tab:factorial} and Figure~\ref{fig:factorial} show the medians. The answer is clear. Picking parents at random hurts much more than changing the representation. On F9, random parent choice changes my binary median from 6.59 to 41.7, and my real median from 5.63 to 47.5. On F11 the damage is even bigger: the binary median goes from 0.626 to 17.3. By comparison, with the same parent selection, the gap between bits and real numbers stays small at dimension 10, always under a factor of 1.4. So at small dimension, good parent selection is the bigger lever. The representation only starts to matter when the dimension grows, as the main comparison shows.
+
+\input{table_factorial.tex}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.66\textwidth]{selection_factorial.pdf}
+\caption{My factorial test at dimension 10 (30 runs each). Switching from tournament selection to random selection costs much more than switching representation.}
+\label{fig:factorial}
+\end{figure}
+
+\textbf{How fine must the binary grid be?}
+\label{sec:precision}
+Binary coding can only represent some values. With 8 bits per variable, the allowed values form a coarse grid. With more bits, the grid becomes finer. Table~\ref{tab:precision} compares what my binary GA actually reaches at 8, 16, and 32 bits with the best value that each grid can represent at all. I call that best representable value the ceiling of the encoding. On the camel function F16 with 8 bits, all 30 of my runs stop exactly at the ceiling, $-1.030099$. The search has done its job. It simply cannot do better, because no 8-bit string represents a better point. The true optimum is $-1.031628$, so the encoding itself leaves a small permanent error. On F1 at dimension 10 the story is different. The 8-bit ceiling is 1.54, but my median is only 12.6, so there the search is the real limit, not the grid. With 32 bits my median improves to 0.259, mostly because the search behaves differently, not because the ceiling moves much.
+
+This experiment shows two weaknesses of binary coding. First, the precision is fixed in advance. If the grid is too coarse, the best possible answer is capped before the search even starts. Second, neighbouring values can look completely different as bit strings. For example, the strings for two adjacent grid points can differ in almost every bit. A tiny step in the real value can therefore be a huge step in the string, and a small change to the string can jump far away in value. The fixed mapping from bits to values is the root of both problems. Real coding removes them: there is no grid and no conversion step. The price is that the operators must decide their own step sizes, which is what $\eta_c$ and the mutation rate do.
+
+\input{table_precision.tex}
+
+% ---------------------------------------------------------------------------
+\section{Answers to the Paper Questions}
+% ---------------------------------------------------------------------------
+\textbf{Q1. Why did Deb and Agrawal design SBX?} In a normal binary GA, crossover cuts the bit string and swaps the tails. This works well for bits, but the result depends on how the string happens to be written. For real-valued problems, the authors wanted a crossover operator that behaves the same way, but directly on real numbers. Their idea is simple: make two children whose average is the same as the average of the parents, and spread them apart by a random amount. Most of the time the children stay close to the parents, just as in binary crossover with a long string, but sometimes they move farther away. The parameter $\eta_c$ controls how often each case happens. My own sampler check confirms this behaviour: with $\eta_c=5$, half of the children move closer together, half move farther apart, and large jumps are rare. SBX therefore keeps the useful bias of binary crossover, without the fixed grid, the fixed precision, or the strange jumps caused by Hamming cliffs.
+
+\textbf{Q2. What is one limitation of binary coding? My experiments.} Fixed precision is the clearest limitation I measured. On F16 with 8 bits, every one of my 30 binary runs ends at exactly $-1.030099$, which is the best value any 8-bit string can represent (Table~\ref{tab:precision}). No better selection method and no larger budget could improve that result, because better points simply do not exist in the encoding. With 16 bits the ceiling is almost exact, and my binary GA does reach it on F16. But at dimensions 30 and 50 this precision advantage does not matter. There, my real-coded GA wins by orders of magnitude, while both encodings could in principle represent much better values than either search finds. So fixed precision is a hard wall when it binds, and a distraction when it does not. At large dimension, the real cost of binary coding is not precision. It is the bit string itself.
+
+% ---------------------------------------------------------------------------
+\section{Conclusion}
+% ---------------------------------------------------------------------------
+I compared a real-coded GA using SBX with my HW1 binary GA on the same 28 problems, with the same budget and the same seeds. The real-coded GA wins more often, it wins by more as the dimension grows, and it reaches good values earlier. The binary GA still wins on three small problems and on the camel function, so the result is a split rather than a complete victory. My ablation tests show that parent selection matters more than representation at dimension 10, that medium-sized SBX jumps work best within my budget, and that fixed binary precision can cap the final answer exactly, as the 8-bit camel results show. Overall, writing solutions as real numbers fits continuous problems better than writing them as bit strings, because the operators then work directly on the values that matter.
+
+\end{document}
