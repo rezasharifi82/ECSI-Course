@@ -1,0 +1,33 @@
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\caption{Hypervolume (HV): median [IQR] across 30 independent runs (higher is better). Best median per instance in \textbf{bold}.}
+\label{tab:hv}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Instance & NSGA-II & MOEA/D & SPEA2 \\
+\midrule
+ZDT1 ($n=10$) & 0.864 [0.001] & 0.865 [0.00148] & \textbf{0.867 [3.13e-04]} \\
+ZDT2 ($n=10$) & 0.531 [8.72e-04] & 0.532 [0.00171] & \textbf{0.534 [2.09e-04]} \\
+ZDT3 ($n=10$) & 0.723 [4.38e-04] & 0.717 [0.0145] & \textbf{0.724 [1.92e-04]} \\
+ZDT4 ($n=10$) & 0.755 [0.158] & \textbf{0.783 [0.0873]} & 0.716 [0.155] \\
+ZDT6 ($n=10$) & 0.54 [0.0143] & \textbf{0.58 [0.0069]} & 0.546 [0.00841] \\
+\midrule
+ZDT1 ($n=30$) & 0.856 [0.00264] & 0.836 [0.0417] & \textbf{0.858 [0.00268]} \\
+ZDT2 ($n=30$) & 0.52 [0.0041] & 0.261 [0.0914] & \textbf{0.521 [0.00561]} \\
+ZDT3 ($n=30$) & \textbf{0.718 [0.00182]} & 0.694 [0.0231] & 0.716 [0.0145] \\
+ZDT4 ($n=30$) & \textbf{0.00 [0.00]} & \textbf{0.00 [0.00]} & \textbf{0.00 [0.00]} \\
+ZDT6 ($n=30$) & 0.00 [0.00] & \textbf{0.353 [0.0476]} & 0.00 [0.00] \\
+\midrule
+ZDT1 ($n=50$) & 0.812 [0.0202] & 0.693 [0.0637] & \textbf{0.813 [0.019]} \\
+ZDT2 ($n=50$) & 0.439 [0.0424] & 0.173 [0.125] & \textbf{0.448 [0.134]} \\
+ZDT3 ($n=50$) & \textbf{0.677 [0.021]} & 0.53 [0.0597] & 0.662 [0.0318] \\
+ZDT4 ($n=50$) & \textbf{0.00 [0.00]} & \textbf{0.00 [0.00]} & \textbf{0.00 [0.00]} \\
+ZDT6 ($n=50$) & 0.00 [0.00] & \textbf{0.0802 [0.0637]} & 0.00 [0.00] \\
+\midrule
+SCH ($n=1$) & 1.03 [4.75e-04] & 1.03 [0.00133] & \textbf{1.04 [2.25e-04]} \\
+KUR ($n=3$) & 0.615 [7.87e-04] & 0.616 [4.61e-04] & \textbf{0.617 [2.85e-04]} \\
+\bottomrule
+\end{tabular}
+\end{table}

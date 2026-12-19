@@ -1,0 +1,202 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{float}
+
+\definecolor{paperblue}{RGB}{232, 240, 254}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,citecolor=red!60!black,urlcolor=blue!60!black}
+\graphicspath{{./}{../figures/}{figures/}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\footnotesize ECSI --- Homework 4}
+\rhead{\footnotesize Mohammadreza Sharifi}
+\cfoot{\thepage}
+\setlength{\headheight}{14pt}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.05em}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+\small
+
+\begin{titlepage}
+\centering
+\vspace*{1.2cm}
+{\Large\scshape Ferdowsi University of Mashhad}\\[0.3cm]
+{\large Faculty of Engineering}\\[0.2cm]
+{\large Department of Computer Engineering}\\[1.5cm]
+
+\vfill
+\includegraphics[height=5.5cm]{fum_logo.png}\\[1.5cm]
+\vfill
+
+\rule{0.88\textwidth}{1.3pt}\\[0.5cm]
+{\Huge\bfseries Fourth Project}\\[0.4cm]
+{\large Evolutionary Computing and Swarm Intelligence (ECSI)}\\[0.3cm]
+\rule{0.88\textwidth}{1.3pt}\\[1.5cm]
+
+{\Large\textbf{Mohammadreza Sharifi}}\\[0.2cm]
+{\normalsize Student Number: 4051342253}\\[0.2cm]
+{\normalsize December 2026}
+\vspace*{1.2cm}
+\end{titlepage}
+\newpage
+
+\section{Algorithm Design and Benchmark Suite}
+
+I used pymoo for everything since it already has the three algorithms and the three indicators. All of them got the same operators and the same settings, taken from Deb et al. (2002), so the comparison is about the algorithms and nothing else. Table~\ref{tab:design} has the details. MOEA/D ran with uniform weights and Tchebycheff decomposition; SPEA2 used its standard archive setup.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Design choices. Budget and seeds are shared by all algorithms.}
+\label{tab:design}
+\begin{tabularx}{\textwidth}{@{}p{3.0cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+Decision & Choice & Why \\
+\midrule
+Budget & 10{,}000 evaluations per run, asserted after each run & Fixed by the assignment. \\
+Runs & 30 per cell & 1{,}530 runs in total. \\
+Seeds & Master 20261120, child seed per instance and run & Same seed for all three algorithms. \\
+Scored front & Nondominated final population & One rule for all algorithms. \\
+Reference set & One per instance, at most 2{,}000 points & Same reference everywhere. \\
+Normalization & Min-max from the reference front & One rule everywhere. \\
+HV reference & Nadir plus a small margin, normalized space & Same point for every run. \\
+Tests & Mann-Whitney U with Holm correction & Per metric and pair. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The suite has five ZDT problems at three dimensions each, plus Schaffer and Kursawe at their standard sizes. Schaffer is not in pymoo so I coded it myself. For Kursawe there is no usable formula for the true front, so I sampled a lot of points and kept the nondominated ones. Formulas follow Table I of Deb's paper, and Table~\ref{tab:benchmarks} summarizes shapes and dimensions. Every front, obtained or reference, was normalized the same way using the reference front, and the hypervolume used the same reference point for all runs.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Benchmark suite and dimensions used.}
+\label{tab:benchmarks}
+\begin{tabularx}{\textwidth}{@{}p{1.4cm}p{3.4cm}p{4.2cm}X@{}}
+\toprule
+Problem & Dimensions & Front shape & Notes \\
+\midrule
+ZDT1 & 10, 30, 50 & Convex curve & Swept. \\
+ZDT2 & 10, 30, 50 & Convex curve & Swept. \\
+ZDT3 & 10, 30, 50 & Five separate segments & Swept. \\
+ZDT4 & 10, 30, 50 & Convex curve, many local fronts & Swept. \\
+ZDT6 & 10, 30, 50 & Curve with uneven density & Swept. \\
+SCH & 1 & Simple curve & Fixed size. \\
+KUR & 3 & Irregular curve & Fixed size. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Experimental Protocol}
+
+Each run got the same evaluation budget and stopped exactly there. I scored the final nondominated front with GD for closeness, IGD for coverage of the reference front, and HV for dominated volume. Wins needed a significant Holm-adjusted test result and a median pointing the same way. A short smoke run checked the setup before the full grid, and it already showed the pattern the full results kept.
+
+\section{Main Comparison}
+
+\input{table_gd.tex}
+\input{table_igd.tex}
+\input{table_hv.tex}
+\input{table_sig.tex}
+
+SPEA2 collected the most best medians and won most of its significant comparisons against NSGA-II. NSGA-II did better than MOEA/D on coverage and hypervolume, while MOEA/D often had the tightest fronts in terms of GD. ZDT2 at the higher dimensions shows the problem with reading GD alone, since MOEA/D is best there on GD and worst on the other two metrics by a lot. Full numbers are in the tables above.
+
+ZDT4 and ZDT6 at thirty and fifty variables were hard for every algorithm. Hypervolume collapsed to zero in most of those cells, and the obtained fronts stayed far from the true front. It looks like the budget simply was not enough to finish the job at those sizes. Kursawe and Schaffer, on the other hand, were solved well by all three algorithms.
+
+\section{Pareto Fronts and Metric Distributions}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{fig_fronts_grid.pdf}
+\caption{One run per algorithm against the reference front, all instances.}
+\label{fig:fronts}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.50\textwidth]{fig_fronts_zoom.pdf}
+\caption{Four instances enlarged.}
+\label{fig:zoom}
+\end{figure}
+
+The fronts match the tables. MOEA/D tends to concentrate its points on a small part of the front. NSGA-II and SPEA2 spread theirs out more. On the hard high-dimensional cases the points drift away from the true front and some runs return very few points.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{fig_boxplots.pdf}
+\caption{Spread over thirty runs per cell.}
+\label{fig:box}
+\end{figure}
+
+Run-to-run spread is widest for MOEA/D on coverage and hypervolume. The failed cells show up as flat zero hypervolume boxes, which a median alone would hide.
+
+\section{Dimension Scaling}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{fig_scaling.pdf}
+\caption{Median hypervolume and IGD against dimension.}
+\label{fig:scaling}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Median over all runs at each dimension.}
+\label{tab:scaling}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+$n$ & Algorithm & GD & IGD & HV \\
+\midrule
+\multirow{3}{*}{10} & NSGA-II & 0.00112 & 0.00998 & 0.72224 \\
+ & MOEA/D & 0.00274 & 0.01157 & 0.71123 \\
+ & SPEA2 & 0.00053 & 0.00803 & 0.70979 \\
+\midrule
+\multirow{3}{*}{30} & NSGA-II & 0.00802 & 0.01321 & 0.52005 \\
+ & MOEA/D & 0.01301 & 0.21708 & 0.36473 \\
+ & SPEA2 & 0.00745 & 0.01506 & 0.52066 \\
+\midrule
+\multirow{3}{*}{50} & NSGA-II & 0.05857 & 0.06620 & 0.43901 \\
+ & MOEA/D & 0.10263 & 0.39068 & 0.17299 \\
+ & SPEA2 & 0.04268 & 0.07472 & 0.44761 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At ten variables the three algorithms are close. The gaps open up at thirty and fifty, mostly through ZDT4 and ZDT6. MOEA/D loses the most ground as dimension grows.
+
+\section{Answers to the Paper Questions}
+
+\textbf{Q1. Sorting, elitism and crowding in NSGA-II.} Sorting does the ranking. Individuals that dominate nobody land in the first front, and selection follows those fronts, so the search pushes toward the whole Pareto front without any weights. Elitism means parents and offspring compete together and the best ones survive, so good solutions already found cannot be lost. Crowding distance keeps the surviving front spread out by preferring points with more empty space around them. It replaced the old sharing parameter, which needed hand tuning. In my runs elitism could not separate the algorithms since all three use it. Crowding helped NSGA-II on the disconnected ZDT3 cases, and SPEA2's archive density was at least as good overall.
+
+\textbf{Q2. Why one metric is not enough.} GD only measures closeness to the true front. A front squeezed onto a tiny part of it can score very well on GD while missing most of the front, and that is exactly what MOEA/D did on ZDT2. IGD catches the missing parts but depends on how the reference front is sampled and barely notices duplicated points. HV combines closeness, spread and size in one number and agrees with dominance, which the other two do not guarantee. Its weakness is the reference point: anything beyond it counts for nothing, which is why several fronts scored exactly zero on the hard cases. Closeness, coverage and dominated volume are different things, and my ZDT2 results have one algorithm best on the first and worst on the other two. So I reported all three and plotted the fronts, all against the same reference front.
+
+\section{Conclusion}
+
+SPEA2 came out ahead most often, NSGA-II was the steadier all-rounder, and MOEA/D was sharp on closeness but weak on coverage. The high-dimensional ZDT4 and ZDT6 cases beat all three algorithms within the given budget. The audit passed, a full rerun reproduced the same fronts, and the notebook runs without errors.
+
+\end{document}
